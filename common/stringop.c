@@ -46,7 +46,6 @@ void strip_quotes(char *str) {
 		shift_over:
 		memmove(str, str+1, end-- - str);
 	}
-	*end = '\0';
 }
 
 char *lenient_strcat(char *dest, const char *src) {
@@ -127,7 +126,7 @@ char **split_args(const char *start, int *argc) {
 			add_token:
 			if (end - start > 0) {
 				char *token = malloc(end - start + 1);
-				strncpy(token, start, end - start + 1);
+				memcpy(token, start, end - start);
 				token[end - start] = '\0';
 				argv[*argc] = token;
 				if (++*argc + 1 == alloc) {
@@ -135,7 +134,6 @@ char **split_args(const char *start, int *argc) {
 				}
 			}
 			in_token = false;
-			escaped = false;
 		}
 	}
 	argv[*argc] = NULL;

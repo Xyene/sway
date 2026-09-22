@@ -23,7 +23,6 @@ cairo_subpixel_order_t to_cairo_subpixel_order(enum wl_output_subpixel subpixel)
 	default:
 		return CAIRO_SUBPIXEL_ORDER_DEFAULT;
 	}
-	return CAIRO_SUBPIXEL_ORDER_DEFAULT;
 }
 
 cairo_surface_t *cairo_image_surface_scale(cairo_surface_t *image,
