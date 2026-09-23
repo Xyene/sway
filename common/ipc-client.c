@@ -93,23 +93,24 @@ struct ipc_response *ipc_recv_response(int socketfd) {
 		goto error_1;
 	}
 
-	memcpy(&response->size, data + sizeof(ipc_magic), sizeof(uint32_t));
+	uint32_t size;
+	memcpy(&size, data + sizeof(ipc_magic), sizeof(uint32_t));
 	memcpy(&response->type, data + sizeof(ipc_magic) + sizeof(uint32_t), sizeof(uint32_t));
 
-	char *payload = malloc(response->size + 1);
+	char *payload = malloc(size + 1);
 	if (!payload) {
 		goto error_2;
 	}
 
 	total = 0;
-	while (total < response->size) {
-		ssize_t received = recv(socketfd, payload + total, response->size - total, 0);
+	while (total < size) {
+		ssize_t received = recv(socketfd, payload + total, size - total, 0);
 		if (received < 0) {
 			sway_abort("Unable to receive IPC response");
 		}
 		total += received;
 	}
-	payload[response->size] = '\0';
+	payload[size] = '\0';
 	response->payload = payload;
 
 	return response;
@@ -141,7 +142,6 @@ char *ipc_single_command(int socketfd, uint32_t type, const char *payload, uint3
 
 	struct ipc_response *resp = ipc_recv_response(socketfd);
 	char *response = resp->payload;
-	*len = resp->size;
 	free(resp);
 
 	return response;

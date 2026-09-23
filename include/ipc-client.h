@@ -11,11 +11,9 @@
 #include "ipc.h"
 
 /**
- * IPC response including type of IPC response, size of payload and the json
- * encoded payload string.
+ * IPC response including its type and the JSON encoded payload string.
  */
 struct ipc_response {
-	uint32_t size;
 	uint32_t type;
 	char *payload;
 };
@@ -29,8 +27,8 @@ char *get_socketpath(void);
  */
 int ipc_open_socket(const char *socket_path);
 /**
- * Issues a single IPC command and returns the buffer. len will be updated with
- * the length of the buffer returned from sway.
+ * Issues a single IPC command and returns the buffer. len is the length of the
+ * command payload.
  */
 char *ipc_single_command(int socketfd, uint32_t type, const char *payload, uint32_t *len);
 /**

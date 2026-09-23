@@ -27,18 +27,15 @@ static bool success_object(json_object *result) {
 }
 
 // Iterate results array and return false if any of them failed
-static bool success(json_object *r, bool fallback) {
+static bool success(json_object *r) {
 	if (!json_object_is_type(r, json_type_array)) {
 		if (json_object_is_type(r, json_type_object)) {
 			return success_object(r);
 		}
-		return fallback;
+		return true;
 	}
 
 	size_t results_len = json_object_array_length(r);
-	if (!results_len) {
-		return fallback;
-	}
 
 	for (size_t i = 0; i < results_len; ++i) {
 		json_object *result = json_object_array_get_idx(r, i);
@@ -63,10 +60,9 @@ static void pretty_print_cmd(json_object *r) {
 }
 
 static void pretty_print_workspace(json_object *w) {
-	json_object *name, *rect, *visible, *output, *urgent, *layout,
+	json_object *name, *visible, *output, *urgent, *layout,
 				*representation, *focused;
 	json_object_object_get_ex(w, "name", &name);
-	json_object_object_get_ex(w, "rect", &rect);
 	json_object_object_get_ex(w, "visible", &visible);
 	json_object_object_get_ex(w, "output", &output);
 	json_object_object_get_ex(w, "urgent", &urgent);
@@ -477,8 +473,7 @@ int main(int argc, char **argv) {
 
 	int c;
 	while (1) {
-		int option_index = 0;
-		c = getopt_long(argc, argv, "hmpqrs:t:v", long_options, &option_index);
+		c = getopt_long(argc, argv, "hmpqrs:t:v", long_options, NULL);
 		if (c == -1) {
 			break;
 		}
@@ -504,7 +499,6 @@ int main(int argc, char **argv) {
 		case 'v':
 			printf("swaymsg version " SWAY_VERSION "\n");
 			exit(EXIT_SUCCESS);
-			break;
 		default:
 			fprintf(stderr, "%s", usage);
 			exit(EXIT_FAILURE);
@@ -603,7 +597,7 @@ int main(int argc, char **argv) {
 		}
 		ret = 1;
 	} else {
-		if (!success(obj, true)) {
+		if (!success(obj)) {
 			ret = 2;
 		}
 		if (!quiet && (type != IPC_SUBSCRIBE  || ret != 0)) {
@@ -622,7 +616,6 @@ int main(int argc, char **argv) {
 	if (type == IPC_SUBSCRIBE && ret == 0) {
 		// Remove the timeout for subscribed events
 		timeout.tv_sec = 0;
-		timeout.tv_usec = 0;
 		ipc_set_recv_timeout(socketfd, timeout);
 
 		do {

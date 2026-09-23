@@ -44,7 +44,6 @@ static const char ipc_magic[] = {'i', '3', '-', 'i', 'p', 'c'};
 struct ipc_client {
 	struct wl_event_source *event_source;
 	struct wl_event_source *writable_event_source;
-	struct sway_server *server;
 	int fd;
 	enum ipc_command_type subscribed_events;
 	size_t write_buffer_len;
@@ -176,7 +175,6 @@ int ipc_handle_connection(int fd, uint32_t mask, void *data) {
 		close(client_fd);
 		return 0;
 	}
-	client->server = server;
 	client->pending_length = 0;
 	client->fd = client_fd;
 	client->subscribed_events = 0;
