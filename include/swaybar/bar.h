@@ -73,16 +73,14 @@ struct swaybar_output {
 	int32_t scale;
 	enum wl_output_subpixel subpixel;
 	struct pool_buffer buffers[2];
-	struct pool_buffer *current_buffer;
 	bool dirty;
 	bool frame_scheduled;
 
-	uint32_t output_height, output_width, output_x, output_y;
+	uint32_t output_height, output_x, output_y;
 };
 
 struct swaybar_workspace {
 	struct wl_list link; // swaybar_output::workspaces
-	int num;
 	char *name;
 	char *label;
 	bool focused;

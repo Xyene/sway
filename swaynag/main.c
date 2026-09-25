@@ -14,7 +14,7 @@ void sig_handler(int signal) {
 }
 
 int main(int argc, char **argv) {
-	int status = EXIT_SUCCESS;
+	int status;
 
 	list_t *types = create_list();
 	swaynag_types_add_default(types);
@@ -84,10 +84,10 @@ int main(int argc, char **argv) {
 	swaynag.type = type;
 
 	if (swaynag.details.message) {
-		swaynag.details.button_details = calloc(1, sizeof(struct swaynag_button));
-		swaynag.details.button_details->text = strdup(swaynag.details.details_text);
-		swaynag.details.button_details->type = SWAYNAG_ACTION_EXPAND;
-		list_add(swaynag.buttons, swaynag.details.button_details);
+		struct swaynag_button *button_details = calloc(1, sizeof(struct swaynag_button));
+		button_details->text = strdup(swaynag.details.details_text);
+		button_details->type = SWAYNAG_ACTION_EXPAND;
+		list_add(swaynag.buttons, button_details);
 	}
 
 	sway_log(SWAY_DEBUG, "Output: %s", swaynag.type->output);

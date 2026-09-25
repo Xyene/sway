@@ -22,7 +22,6 @@ struct swaynag_pointer {
 	struct wl_pointer *pointer;
 	uint32_t serial;
 	struct wl_cursor_theme *cursor_theme;
-	struct wl_cursor_image *cursor_image;
 	struct wl_surface *cursor_surface;
 	int x;
 	int y;
@@ -70,7 +69,6 @@ struct swaynag_details {
 	int offset;
 	int visible_lines;
 	int total_lines;
-	struct swaynag_button *button_details;
 	struct swaynag_button button_up;
 	struct swaynag_button button_down;
 };
@@ -80,7 +78,6 @@ struct swaynag {
 
 	struct wl_display *display;
 	struct wl_compositor *compositor;
-	struct wl_seat *seat;
 	struct wl_shm *shm;
 	struct wl_list outputs;  // swaynag_output::link
 	struct wl_list seats;  // swaynag_seat::link
@@ -94,7 +91,6 @@ struct swaynag {
 	uint32_t height;
 	int32_t scale;
 	struct pool_buffer buffers[2];
-	struct pool_buffer *current_buffer;
 
 	struct swaynag_type *type;
 	char *message;

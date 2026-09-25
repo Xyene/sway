@@ -19,7 +19,6 @@ struct swaybar_output;
 struct swaybar_pointer {
 	struct wl_pointer *pointer;
 	struct wl_cursor_theme *cursor_theme;
-	struct wl_cursor_image *cursor_image;
 	struct wl_surface *cursor_surface;
 	struct swaybar_output *current;
 	double x, y;
@@ -30,7 +29,7 @@ struct touch_slot {
 	int32_t id;
 	uint32_t time;
 	struct swaybar_output *output;
-	double start_x, start_y;
+	double start_x;
 	double x, y;
 };
 

@@ -38,7 +38,6 @@ struct swaybar_config {
 	char *sep_symbol;
 	char *mode;
 	char *hidden_state;
-	char *modifier;
 	bool strip_workspace_numbers;
 	bool strip_workspace_name;
 	bool binding_mode_indicator;

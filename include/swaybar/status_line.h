@@ -18,7 +18,7 @@ struct status_line {
 
 	pid_t pid;
 	int read_fd, write_fd;
-	FILE *read, *write;
+	FILE *read;
 
 	enum status_protocol protocol;
 	const char *text;

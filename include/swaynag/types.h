@@ -39,8 +39,6 @@ void swaynag_types_add_default(list_t *types);
 
 struct swaynag_type *swaynag_type_get(list_t *types, char *name);
 
-struct swaynag_type *swaynag_type_clone(struct swaynag_type *type);
-
 void swaynag_type_merge(struct swaynag_type *dest, struct swaynag_type *src);
 
 void swaynag_type_free(struct swaynag_type *type);

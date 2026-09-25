@@ -16,12 +16,12 @@ static void nop() {
 	// Intentionally left blank
 }
 
-static bool terminal_execute(char *terminal, char *command) {
+static void terminal_execute(char *terminal, char *command) {
 	char fname[] = "/tmp/swaynagXXXXXX";
 	FILE *tmp= fdopen(mkstemp(fname), "w");
 	if (!tmp) {
 		sway_log(SWAY_ERROR, "Failed to create temp script");
-		return false;
+		return;
 	}
 	sway_log(SWAY_DEBUG, "Created temp script: %s", fname);
 	fprintf(tmp, "#!/bin/sh\nrm %s\n%s", fname, command);
@@ -31,13 +31,12 @@ static bool terminal_execute(char *terminal, char *command) {
 	char *cmd = malloc(cmd_size);
 	if (!cmd) {
 		perror("malloc");
-		return false;
+		return;
 	}
 	snprintf(cmd, cmd_size, "%s -e %s", terminal, fname);
 	execlp("sh", "sh", "-c", cmd, NULL);
 	sway_log_errno(SWAY_ERROR, "Failed to run command, execlp() returned.");
 	free(cmd);
-	return false;
 }
 
 static void swaynag_button_execute(struct swaynag *swaynag,
@@ -64,10 +63,9 @@ static void swaynag_button_execute(struct swaynag *swaynag,
 				char *terminal = getenv("TERMINAL");
 				if (button->terminal && terminal && *terminal) {
 					sway_log(SWAY_DEBUG, "Found $TERMINAL: %s", terminal);
-					if (!terminal_execute(terminal, button->action)) {
-						swaynag_destroy(swaynag);
-						_exit(EXIT_FAILURE);
-					}
+					terminal_execute(terminal, button->action);
+					swaynag_destroy(swaynag);
+					_exit(EXIT_FAILURE);
 				} else {
 					if (button->terminal) {
 						sway_log(SWAY_DEBUG,
@@ -161,15 +159,15 @@ static void update_cursor(struct swaynag_seat *seat) {
 		sway_log(SWAY_ERROR, "Failed to get default cursor from theme");
 		return;
 	}
-	pointer->cursor_image = cursor->images[0];
+	struct wl_cursor_image *image = cursor->images[0];
 	wl_surface_set_buffer_scale(pointer->cursor_surface,
 			swaynag->scale);
 	wl_surface_attach(pointer->cursor_surface,
-			wl_cursor_image_get_buffer(pointer->cursor_image), 0, 0);
+			wl_cursor_image_get_buffer(image), 0, 0);
 	wl_pointer_set_cursor(pointer->pointer, pointer->serial,
 			pointer->cursor_surface,
-			pointer->cursor_image->hotspot_x / swaynag->scale,
-			pointer->cursor_image->hotspot_y / swaynag->scale);
+			image->hotspot_x / swaynag->scale,
+			image->hotspot_y / swaynag->scale);
 	wl_surface_damage_buffer(pointer->cursor_surface, 0, 0,
 			INT32_MAX, INT32_MAX);
 	wl_surface_commit(pointer->cursor_surface);

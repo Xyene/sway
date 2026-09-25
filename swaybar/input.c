@@ -61,7 +61,7 @@ static uint32_t wl_axis_to_button(uint32_t axis, wl_fixed_t value) {
 
 void update_cursor(struct swaybar_seat *seat) {
 	struct swaybar_pointer *pointer = &seat->pointer;
-	if (!pointer || !pointer->cursor_surface) {
+	if (!pointer->cursor_surface) {
 		return;
 	}
 	if (pointer->cursor_theme) {
@@ -91,14 +91,13 @@ void update_cursor(struct swaybar_seat *seat) {
 		sway_log(SWAY_ERROR, "Failed to get default cursor from theme");
 		return;
 	}
-	pointer->cursor_image = cursor->images[0];
+	struct wl_cursor_image *image = cursor->images[0];
 	wl_surface_set_buffer_scale(pointer->cursor_surface, scale);
 	wl_surface_attach(pointer->cursor_surface,
-			wl_cursor_image_get_buffer(pointer->cursor_image), 0, 0);
+			wl_cursor_image_get_buffer(image), 0, 0);
 	wl_pointer_set_cursor(pointer->pointer, pointer->serial,
 			pointer->cursor_surface,
-			pointer->cursor_image->hotspot_x / scale,
-			pointer->cursor_image->hotspot_y / scale);
+			image->hotspot_x / scale, image->hotspot_y / scale);
 	wl_surface_damage_buffer(pointer->cursor_surface, 0, 0,
 			INT32_MAX, INT32_MAX);
 	wl_surface_commit(pointer->cursor_surface);
@@ -407,7 +406,7 @@ static void wl_touch_down(void *data, struct wl_touch *wl_touch,
 	slot->id = id;
 	slot->output = output;
 	slot->x = slot->start_x = wl_fixed_to_double(_x);
-	slot->y = slot->start_y = wl_fixed_to_double(_y);
+	slot->y = wl_fixed_to_double(_y);
 	slot->time = time;
 }
 

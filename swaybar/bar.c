@@ -242,7 +242,6 @@ static void xdg_output_handle_logical_size(void *data,
 		struct zxdg_output_v1 *xdg_output, int32_t width, int32_t height) {
 	struct swaybar_output *output = data;
 	output->output_height = height;
-	output->output_width = width;
 }
 
 static void xdg_output_handle_done(void *data,
@@ -431,9 +430,6 @@ bool bar_setup(struct swaybar *bar, const char *socket_path) {
 		struct swaybar_seat *seat;
 		wl_list_for_each(seat, &bar->seats, link) {
 			struct swaybar_pointer *pointer = &seat->pointer;
-			if (!pointer) {
-				continue;
-			}
 			pointer->cursor_surface =
 				wl_compositor_create_surface(bar->compositor);
 			assert(pointer->cursor_surface);

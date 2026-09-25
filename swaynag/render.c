@@ -8,8 +8,8 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
 static uint32_t render_message(cairo_t *cairo, struct swaynag *swaynag) {
-	int text_width, text_height;
-	get_text_size(cairo, swaynag->type->font_description, &text_width, &text_height, NULL,
+	int text_height;
+	get_text_size(cairo, swaynag->type->font_description, NULL, &text_height, NULL,
 			1, true, "%s", swaynag->message);
 
 	int padding = swaynag->type->message_padding;
@@ -30,8 +30,8 @@ static uint32_t render_message(cairo_t *cairo, struct swaynag *swaynag) {
 
 static void render_details_scroll_button(cairo_t *cairo,
 		struct swaynag *swaynag, struct swaynag_button *button) {
-	int text_width, text_height;
-	get_text_size(cairo, swaynag->type->font_description, &text_width, &text_height, NULL,
+	int text_height;
+	get_text_size(cairo, swaynag->type->font_description, NULL, &text_height, NULL,
 			1, true, "%s", button->text);
 
 	int border = swaynag->type->button_border_thickness;
@@ -56,11 +56,11 @@ static void render_details_scroll_button(cairo_t *cairo,
 
 static int get_detailed_scroll_button_width(cairo_t *cairo,
 		struct swaynag *swaynag) {
-	int up_width, down_width, temp_height;
-	get_text_size(cairo, swaynag->type->font_description, &up_width, &temp_height, NULL,
+	int up_width, down_width;
+	get_text_size(cairo, swaynag->type->font_description, &up_width, NULL, NULL,
 			1, true,
 			"%s", swaynag->details.button_up.text);
-	get_text_size(cairo, swaynag->type->font_description, &down_width, &temp_height, NULL,
+	get_text_size(cairo, swaynag->type->font_description, &down_width, NULL, NULL,
 			1, true,
 			"%s", swaynag->details.button_down.text);
 
@@ -83,13 +83,14 @@ static uint32_t render_detailed(cairo_t *cairo, struct swaynag *swaynag,
 	swaynag->details.y = y + decor;
 	swaynag->details.width = width - decor * 2;
 
+	// The layout is created for this Cairo context, whose transform and target
+	// remain unchanged during the measurements below.
 	PangoLayout *layout = get_pango_layout(cairo, swaynag->type->font_description,
 			swaynag->details.message, 1, false);
 	pango_layout_set_width(layout,
 			(swaynag->details.width - padding * 2) * PANGO_SCALE);
 	pango_layout_set_wrap(layout, PANGO_WRAP_WORD_CHAR);
 	pango_layout_set_single_paragraph_mode(layout, false);
-	pango_cairo_update_layout(cairo, layout);
 	swaynag->details.total_lines = pango_layout_get_line_count(layout);
 
 	PangoLayoutLine *line;
@@ -98,9 +99,8 @@ static uint32_t render_detailed(cairo_t *cairo, struct swaynag *swaynag,
 	const char *text = pango_layout_get_text(layout);
 	pango_layout_set_text(layout, text + offset, strlen(text) - offset);
 
-	int text_width, text_height;
-	pango_cairo_update_layout(cairo, layout);
-	pango_layout_get_pixel_size(layout, &text_width, &text_height);
+	int text_height;
+	pango_layout_get_pixel_size(layout, NULL, &text_height);
 
 	bool show_buttons = swaynag->details.offset > 0;
 	int button_width = get_detailed_scroll_button_width(cairo, swaynag);
@@ -128,8 +128,7 @@ static uint32_t render_detailed(cairo_t *cairo, struct swaynag *swaynag,
 		pango_layout_set_height(layout,
 				(swaynag->details.height - padding * 2) * PANGO_SCALE);
 		pango_layout_set_ellipsize(layout, PANGO_ELLIPSIZE_END);
-		pango_cairo_update_layout(cairo, layout);
-		pango_layout_get_pixel_size(layout, &text_width, &text_height);
+		pango_layout_get_pixel_size(layout, NULL, &text_height);
 	} while (text_height != (swaynag->details.height - padding * 2));
 
 	swaynag->details.visible_lines = pango_layout_get_line_count(layout);
@@ -210,14 +209,12 @@ static uint32_t render_button(cairo_t *cairo, struct swaynag *swaynag,
 }
 
 static uint32_t render_to_cairo(cairo_t *cairo, struct swaynag *swaynag) {
-	uint32_t max_height = 0;
-
 	cairo_set_operator(cairo, CAIRO_OPERATOR_SOURCE);
 	cairo_set_source_u32(cairo, swaynag->type->background);
 	cairo_paint(cairo);
 
-	uint32_t h = render_message(cairo, swaynag);
-	max_height = h > max_height ? h : max_height;
+	uint32_t max_height = render_message(cairo, swaynag);
+	uint32_t h;
 
 	int x = swaynag->width - swaynag->type->button_margin_right;
 	for (int i = 0; i < swaynag->buttons->length; i++) {
@@ -269,16 +266,16 @@ void render_frame(struct swaynag *swaynag) {
 		wl_surface_commit(swaynag->surface);
 		wl_display_roundtrip(swaynag->display);
 	} else {
-		swaynag->current_buffer = get_next_buffer(swaynag->shm,
+		struct pool_buffer *buffer = get_next_buffer(swaynag->shm,
 				swaynag->buffers,
 				swaynag->width * swaynag->scale,
 				swaynag->height * swaynag->scale);
-		if (!swaynag->current_buffer) {
+		if (!buffer) {
 			sway_log(SWAY_DEBUG, "Failed to get buffer. Skipping frame.");
 			goto cleanup;
 		}
 
-		cairo_t *shm = swaynag->current_buffer->cairo;
+		cairo_t *shm = buffer->cairo;
 		cairo_save(shm);
 		cairo_set_operator(shm, CAIRO_OPERATOR_CLEAR);
 		cairo_paint(shm);
@@ -287,8 +284,7 @@ void render_frame(struct swaynag *swaynag) {
 		cairo_paint(shm);
 
 		wl_surface_set_buffer_scale(swaynag->surface, swaynag->scale);
-		wl_surface_attach(swaynag->surface,
-				swaynag->current_buffer->buffer, 0, 0);
+		wl_surface_attach(swaynag->surface, buffer->buffer, 0, 0);
 		wl_surface_damage(swaynag->surface, 0, 0,
 				swaynag->width, swaynag->height);
 		wl_surface_commit(swaynag->surface);

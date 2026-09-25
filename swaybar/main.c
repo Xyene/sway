@@ -41,8 +41,7 @@ int main(int argc, char **argv) {
 
 	int c;
 	while (1) {
-		int option_index = 0;
-		c = getopt_long(argc, argv, "hvs:b:d", long_options, &option_index);
+		c = getopt_long(argc, argv, "hvs:b:d", long_options, NULL);
 		if (c == -1) {
 			break;
 		}
@@ -56,7 +55,6 @@ int main(int argc, char **argv) {
 		case 'v':
 			printf("swaybar version " SWAY_VERSION "\n");
 			exit(EXIT_SUCCESS);
-			break;
 		case 'd': // Debug
 			debug = true;
 			break;

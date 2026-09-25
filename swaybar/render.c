@@ -196,14 +196,13 @@ static uint32_t render_status_block(struct render_context *ctx,
 	double ws_vertical_padding = config->status_padding;
 
 	int width = text_width;
+	int min_width = block->min_width;
 	if (block->min_width_str) {
-		int w;
-		get_text_size(cairo, config->font_description, &w, NULL, NULL, 1, block->markup,
-				"%s", block->min_width_str);
-		block->min_width = w;
+		get_text_size(cairo, config->font_description, &min_width, NULL, NULL, 1,
+				block->markup, "%s", block->min_width_str);
 	}
-	if (width < block->min_width) {
-		width = block->min_width;
+	if (width < min_width) {
+		width = min_width;
 	}
 
 	double block_width = width;
@@ -361,15 +360,13 @@ static void predict_status_block_pos(cairo_t *cairo,
 	double ws_vertical_padding = config->status_padding;
 
 	int width = text_width;
-
+	int min_width = block->min_width;
 	if (block->min_width_str) {
-		int w;
-		get_text_size(cairo, config->font_description, &w, NULL, NULL,
+		get_text_size(cairo, config->font_description, &min_width, NULL, NULL,
 				1, block->markup, "%s", block->min_width_str);
-		block->min_width = w;
 	}
-	if (width < block->min_width) {
-		width = block->min_width;
+	if (width < min_width) {
+		width = min_width;
 	}
 
 	uint32_t ideal_height = text_height + ws_vertical_padding * 2;
@@ -784,14 +781,14 @@ void render_frame(struct swaybar_output *output) {
 		wl_surface_commit(output->surface);
 	} else if (height > 0) {
 		// Replay recording into shm and send it off
-		output->current_buffer = get_next_buffer(output->bar->shm,
+		struct pool_buffer *buffer = get_next_buffer(output->bar->shm,
 				output->buffers,
 				output->width * output->scale,
 				output->height * output->scale);
-		if (!output->current_buffer) {
+		if (!buffer) {
 			goto cleanup;
 		}
-		cairo_t *shm = output->current_buffer->cairo;
+		cairo_t *shm = buffer->cairo;
 
 		cairo_save(shm);
 		cairo_set_operator(shm, CAIRO_OPERATOR_CLEAR);
@@ -802,8 +799,7 @@ void render_frame(struct swaybar_output *output) {
 		cairo_paint(shm);
 
 		wl_surface_set_buffer_scale(output->surface, output->scale);
-		wl_surface_attach(output->surface,
-				output->current_buffer->buffer, 0, 0);
+		wl_surface_attach(output->surface, buffer->buffer, 0, 0);
 		wl_surface_damage(output->surface, 0, 0,
 				output->width, output->height);
 

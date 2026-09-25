@@ -183,7 +183,8 @@ struct status_line *status_line_init(char *cmd) {
 	fcntl(status->write_fd, F_SETFL, O_NONBLOCK);
 
 	status->read = fdopen(status->read_fd, "r");
-	status->write = fdopen(status->write_fd, "w");
+	// Keep the write stream lifecycle; click events use the descriptor directly.
+	(void)fdopen(status->write_fd, "w");
 	return status;
 }
 

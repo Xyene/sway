@@ -96,7 +96,6 @@ static void i3bar_parse_json(struct status_line *status,
 		block->instance = instance ?
 			strdup(json_object_get_string(instance)) : NULL;
 		if (markup) {
-			block->markup = false;
 			const char *markup_str = json_object_get_string(markup);
 			if (strcmp(markup_str, "pango") == 0) {
 				block->markup = true;

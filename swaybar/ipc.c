@@ -371,16 +371,16 @@ bool ipc_get_workspaces(struct swaybar *bar) {
 			if (ws_output != NULL && strcmp(ws_output, output->name) == 0) {
 				struct swaybar_workspace *ws =
 					calloc(1, sizeof(struct swaybar_workspace));
-				ws->num = json_object_get_int(num);
+				int ws_num = json_object_get_int(num);
 				ws->name = strdup(json_object_get_string(name));
 				ws->label = strdup(ws->name);
-				// ws->num will be -1 if workspace name doesn't begin with int.
-				if (ws->num != -1) {
-					size_t len_offset = snprintf(NULL, 0, "%d", ws->num);
+				// ws_num will be -1 if workspace name doesn't begin with int.
+				if (ws_num != -1) {
+					size_t len_offset = snprintf(NULL, 0, "%d", ws_num);
 					if (bar->config->strip_workspace_name) {
 						free(ws->label);
 						ws->label = malloc(len_offset + 1);
-						snprintf(ws->label, len_offset + 1, "%d", ws->num);
+						snprintf(ws->label, len_offset + 1, "%d", ws_num);
 					} else if (bar->config->strip_workspace_numbers) {
 						len_offset += ws->label[len_offset] == ':';
 						if (ws->name[len_offset] != '\0') {
