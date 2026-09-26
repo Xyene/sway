@@ -100,8 +100,8 @@ struct cmd_results *output_cmd_color_profile(int argc, char **argv) {
 			return cmd_res;
 		}
 
-		void *data = NULL;
-		size_t size = 0;
+		void *data;
+		size_t size;
 		if (!read_file_into_buf(icc_path, &data, &size)) {
 			free(icc_path);
 			return cmd_results_new(CMD_FAILURE,

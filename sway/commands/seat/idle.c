@@ -64,11 +64,11 @@ struct cmd_results *seat_cmd_idle_wake(int argc, char **argv) {
 		return cmd_results_new(CMD_FAILURE, "No seat defined");
 	}
 
+	// No idle-wake state is used, but keep validation for compatibility.
 	uint32_t sources = parse_sources(argc, argv);
 	if (sources == UINT32_MAX) {
 		return cmd_results_new(CMD_FAILURE, "Invalid idle source");
 	}
-	config->handler_context.seat_config->idle_wake_sources = sources;
 	sway_log(SWAY_INFO, "Warning: seat idle_wake is deprecated");
 	if (config->reading) {
 		config_add_swaynag_warning("seat idle_wake is deprecated. "

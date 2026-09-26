@@ -15,7 +15,7 @@
 #include "util.h"
 
 static bool get_direction_from_next_prev(struct sway_container *container,
-		struct sway_seat *seat, const char *name, enum wlr_direction *out) {
+		const char *name, enum wlr_direction *out) {
 	enum sway_container_layout parent_layout = L_NONE;
 	if (container) {
 		parent_layout = container_parent_layout(container);
@@ -208,8 +208,7 @@ static struct sway_node *node_get_in_direction_tiling(
 	// Check a different output
 	struct sway_output *output = container->pending.workspace->output;
 	struct sway_output *new_output = output_get_in_direction(output, dir);
-	if ((config->focus_wrapping != WRAP_WORKSPACE ||
-				container->node.type == N_WORKSPACE) && new_output) {
+	if (config->focus_wrapping != WRAP_WORKSPACE && new_output) {
 		return get_node_in_output_direction(new_output, dir);
 	}
 
@@ -224,8 +223,7 @@ static struct sway_node *node_get_in_direction_tiling(
 }
 
 static struct sway_node *node_get_in_direction_floating(
-		struct sway_container *con, struct sway_seat *seat,
-		enum wlr_direction dir) {
+		struct sway_container *con, enum wlr_direction dir) {
 	double ref_lx = con->pending.x + con->pending.width / 2;
 	double ref_ly = con->pending.y + con->pending.height / 2;
 	double closest_distance = DBL_MAX;
@@ -439,7 +437,7 @@ struct cmd_results *cmd_focus(int argc, char **argv) {
 	enum wlr_direction direction = 0;
 	bool descend = true;
 	if (!parse_direction(argv[0], &direction)) {
-		if (!get_direction_from_next_prev(container, seat, argv[0], &direction)) {
+		if (!get_direction_from_next_prev(container, argv[0], &direction)) {
 			return cmd_results_new(CMD_INVALID,
 				"Expected 'focus <direction|next|prev|parent|child|mode_toggle|floating|tiling>' "
 				"or 'focus output <direction|name>'");
@@ -473,7 +471,7 @@ struct cmd_results *cmd_focus(int argc, char **argv) {
 	struct sway_node *next_focus = NULL;
 	if (container_is_floating(container) &&
 			container->pending.fullscreen_mode == FULLSCREEN_NONE) {
-		next_focus = node_get_in_direction_floating(container, seat, direction);
+		next_focus = node_get_in_direction_floating(container, direction);
 	} else {
 		next_focus = node_get_in_direction_tiling(container, seat, direction, descend);
 	}

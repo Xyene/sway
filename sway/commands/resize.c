@@ -242,10 +242,8 @@ static struct cmd_results *resize_adjust_tiled(uint32_t axis,
 		return cmd_results_new(CMD_FAILURE, "Cannot resize a hidden scratchpad container");
 	}
 
-	if (amount->unit == MOVEMENT_UNIT_DEFAULT) {
-		amount->unit = MOVEMENT_UNIT_PPT;
-	}
-	if (amount->unit == MOVEMENT_UNIT_PPT) {
+	if (amount->unit == MOVEMENT_UNIT_DEFAULT ||
+			amount->unit == MOVEMENT_UNIT_PPT) {
         struct sway_container *parent = current->pending.parent;
 		float pct = amount->amount / 100.0f;
 
@@ -353,7 +351,6 @@ static struct cmd_results *resize_set_floating(struct sway_container *con,
 			}
 			// Convert to px
 			width->amount = con->pending.workspace->width * width->amount / 100;
-			width->unit = MOVEMENT_UNIT_PX;
 			// Falls through
 		case MOVEMENT_UNIT_PX:
 		case MOVEMENT_UNIT_DEFAULT:
@@ -377,7 +374,6 @@ static struct cmd_results *resize_set_floating(struct sway_container *con,
 			}
 			// Convert to px
 			height->amount = con->pending.workspace->height * height->amount / 100;
-			height->unit = MOVEMENT_UNIT_PX;
 			// Falls through
 		case MOVEMENT_UNIT_PX:
 		case MOVEMENT_UNIT_DEFAULT:

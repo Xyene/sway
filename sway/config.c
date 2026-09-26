@@ -826,11 +826,6 @@ bool read_config(FILE *file, struct sway_config *config,
 			list_add(config->cmd_queue, strdup(expanded));
 			break;
 
-		case CMD_BLOCK_COMMANDS:
-			sway_log(SWAY_DEBUG, "Entering commands block");
-			list_insert(stack, 0, "<commands>");
-			break;
-
 		case CMD_BLOCK:
 			sway_log(SWAY_DEBUG, "Entering block '%s'", new_block);
 			list_insert(stack, 0, strdup(new_block));

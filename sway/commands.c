@@ -466,8 +466,7 @@ struct cmd_results *config_commands_command(char *exec) {
 		goto cleanup;
 	}
 
-	const struct cmd_handler *handler = find_handler(cmd, NULL, 0);
-	if (!handler && strcmp(cmd, "*") != 0) {
+	if (strcmp(cmd, "*") != 0) {
 		results = cmd_results_new(CMD_INVALID,
 			"Unknown/invalid command '%s'", cmd);
 		goto cleanup;

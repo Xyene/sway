@@ -114,7 +114,6 @@ struct cmd_results *cmd_bar(int argc, char **argv) {
 		if (id) {
 			free_bar_config(config->current_bar);
 			config->current_bar = NULL;
-			id = NULL;
 		}
 		return res;
 	}

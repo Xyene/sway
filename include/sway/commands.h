@@ -23,7 +23,6 @@ enum cmd_status {
 	CMD_INVALID, 		/**< Unknown command or parser error */
 	CMD_DEFER,		/**< Command execution deferred */
 	CMD_BLOCK,
-	CMD_BLOCK_COMMANDS,
 	CMD_BLOCK_END
 };
 
@@ -118,9 +117,6 @@ sway_cmd cmd_client_focused_inactive;
 sway_cmd cmd_client_focused_tab_title;
 sway_cmd cmd_client_unfocused;
 sway_cmd cmd_client_urgent;
-sway_cmd cmd_client_placeholder;
-sway_cmd cmd_client_background;
-sway_cmd cmd_commands;
 sway_cmd cmd_create_output;
 sway_cmd cmd_default_border;
 sway_cmd cmd_default_floating_border;
@@ -132,7 +128,6 @@ sway_cmd cmd_floating;
 sway_cmd cmd_floating_maximum_size;
 sway_cmd cmd_floating_minimum_size;
 sway_cmd cmd_floating_modifier;
-sway_cmd cmd_floating_scroll;
 sway_cmd cmd_focus;
 sway_cmd cmd_focus_follows_mouse;
 sway_cmd cmd_focus_on_window_activation;
@@ -148,10 +143,8 @@ sway_cmd cmd_include;
 sway_cmd cmd_inhibit_idle;
 sway_cmd cmd_input;
 sway_cmd cmd_seat;
-sway_cmd cmd_ipc;
 sway_cmd cmd_kill;
 sway_cmd cmd_layout;
-sway_cmd cmd_log_colors;
 sway_cmd cmd_mark;
 sway_cmd cmd_max_render_time;
 sway_cmd cmd_mode;
@@ -163,15 +156,12 @@ sway_cmd cmd_nop;
 sway_cmd cmd_opacity;
 sway_cmd cmd_no_focus;
 sway_cmd cmd_output;
-sway_cmd cmd_permit;
 sway_cmd cmd_popup_during_fullscreen;
 sway_cmd cmd_primary_selection;
-sway_cmd cmd_reject;
 sway_cmd cmd_reload;
 sway_cmd cmd_rename;
 sway_cmd cmd_resize;
 sway_cmd cmd_scratchpad;
-sway_cmd cmd_seamless_mouse;
 sway_cmd cmd_set;
 sway_cmd cmd_shortcuts_inhibitor;
 sway_cmd cmd_show_marks;
@@ -246,7 +236,6 @@ sway_cmd bar_colors_cmd_statusline;
 sway_cmd bar_colors_cmd_focused_statusline;
 sway_cmd bar_colors_cmd_urgent_workspace;
 
-sway_cmd input_cmd_seat;
 sway_cmd input_cmd_accel_profile;
 sway_cmd input_cmd_calibration_matrix;
 sway_cmd input_cmd_click_method;
@@ -315,9 +304,5 @@ sway_cmd seat_cmd_keyboard_grouping;
 sway_cmd seat_cmd_pointer_constraint;
 sway_cmd seat_cmd_shortcuts_inhibitor;
 sway_cmd seat_cmd_xcursor_theme;
-
-sway_cmd cmd_ipc_cmd;
-sway_cmd cmd_ipc_events;
-sway_cmd cmd_ipc_event_cmd;
 
 #endif

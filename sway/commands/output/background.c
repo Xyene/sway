@@ -21,7 +21,7 @@ static bool validate_color(const char *color) {
 		return false;
 	}
 
-	char *ptr = NULL;
+	char *ptr;
 	strtol(&color[1], &ptr, 16);
 	return *ptr == '\0';
 }
