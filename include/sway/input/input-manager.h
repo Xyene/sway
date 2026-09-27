@@ -29,8 +29,6 @@ struct sway_input_manager {
 	struct wlr_transient_seat_manager_v1 *transient_seat_manager;
 
 	struct wl_listener new_input;
-	struct wl_listener inhibit_activate;
-	struct wl_listener inhibit_deactivate;
 	struct wl_listener keyboard_shortcuts_inhibit_new_inhibitor;
 	struct wl_listener virtual_keyboard_new;
 	struct wl_listener virtual_pointer_new;
@@ -40,8 +38,6 @@ struct sway_input_manager {
 struct sway_input_manager *input_manager_create(struct sway_server *server);
 
 void input_manager_finish(struct sway_input_manager *input);
-
-bool input_manager_has_focus(struct sway_node *node);
 
 void input_manager_set_focus(struct sway_node *node);
 

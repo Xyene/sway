@@ -540,17 +540,18 @@ static void handle_tablet_tool_position(struct sway_cursor *cursor,
 
 	struct sway_tablet *tablet = tool->tablet;
 	struct sway_input_device *input_device = tablet->seat_device->input_device;
-	struct input_config *ic = input_device_get_config(input_device);
-	if (ic != NULL && ic->mapped_from_region != NULL) {
-		apply_mapping_from_region(input_device->wlr_device,
-			ic->mapped_from_region, &x, &y);
-	}
 
 	switch (tool->mode) {
-	case SWAY_TABLET_TOOL_MODE_ABSOLUTE:
+	case SWAY_TABLET_TOOL_MODE_ABSOLUTE: {
+		struct input_config *ic = input_device_get_config(input_device);
+		if (ic != NULL && ic->mapped_from_region != NULL) {
+			apply_mapping_from_region(input_device->wlr_device,
+				ic->mapped_from_region, &x, &y);
+		}
 		wlr_cursor_warp_absolute(cursor->cursor, input_device->wlr_device,
 			change_x ? x : NAN, change_y ? y : NAN);
 		break;
+	}
 	case SWAY_TABLET_TOOL_MODE_RELATIVE:
 		wlr_cursor_move(cursor->cursor, input_device->wlr_device, dx, dy);
 		break;
@@ -1065,9 +1066,6 @@ struct sway_cursor *sway_cursor_create(struct sway_seat *seat) {
 		free(cursor);
 		return NULL;
 	}
-
-	cursor->previous.x = wlr_cursor->x;
-	cursor->previous.y = wlr_cursor->y;
 
 	cursor->seat = seat;
 	wlr_cursor_attach_output_layout(wlr_cursor, root->output_layout);

@@ -175,17 +175,14 @@ static void state_erase_button(struct seatop_default_event *e,
 		uint32_t button) {
 	size_t j = 0;
 	for (size_t i = 0; i < e->pressed_button_count; ++i) {
-		if (i > j) {
-			e->pressed_buttons[j] = e->pressed_buttons[i];
-		}
 		if (e->pressed_buttons[i] != button) {
+			if (i > j) {
+				e->pressed_buttons[j] = e->pressed_buttons[i];
+			}
 			++j;
 		}
 	}
-	while (e->pressed_button_count > j) {
-		--e->pressed_button_count;
-		e->pressed_buttons[e->pressed_button_count] = 0;
-	}
+	e->pressed_button_count = j;
 }
 
 /**

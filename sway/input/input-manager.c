@@ -27,9 +27,6 @@
 
 #define DEFAULT_SEAT "seat0"
 
-struct input_config *current_input_config = NULL;
-struct seat_config *current_seat_config = NULL;
-
 struct sway_seat *input_manager_current_seat(void) {
 	struct sway_seat *seat = config->handler_context.seat;
 	if (!seat) {
@@ -153,7 +150,6 @@ static void apply_input_type_config(struct sway_input_device *input_device) {
 			current->input_type = device_type;
 			config->input_configs->items[i] = current;
 			free_input_config(ic);
-			ic = NULL;
 
 			break;
 		}
@@ -287,9 +283,6 @@ static void handle_keyboard_shortcuts_inhibitor_destroy(
 
 static void handle_keyboard_shortcuts_inhibit_new_inhibitor(
 		struct wl_listener *listener, void *data) {
-	struct sway_input_manager *input_manager =
-		wl_container_of(listener, input_manager,
-				keyboard_shortcuts_inhibit_new_inhibitor);
 	struct wlr_keyboard_shortcuts_inhibitor_v1 *inhibitor = data;
 
 	sway_log(SWAY_DEBUG, "Adding keyboard shortcuts inhibitor");
@@ -481,17 +474,6 @@ void input_manager_finish(struct sway_input_manager *input) {
 	wl_list_remove(&input->virtual_pointer_new.link);
 	wl_list_remove(&input->keyboard_shortcuts_inhibit_new_inhibitor.link);
 	wl_list_remove(&input->transient_seat_create.link);
-}
-
-bool input_manager_has_focus(struct sway_node *node) {
-	struct sway_seat *seat = NULL;
-	wl_list_for_each(seat, &server.input->seats, link) {
-		if (seat_get_focus(seat) == node) {
-			return true;
-		}
-	}
-
-	return false;
 }
 
 void input_manager_set_focus(struct sway_node *node) {
