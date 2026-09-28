@@ -1157,6 +1157,7 @@ bool view_is_visible(struct sway_view *view) {
 		while (parent) {
 			if (parent->pending.fullscreen_mode == FULLSCREEN_GLOBAL) {
 				fs_global_descendant = true;
+				break;
 			}
 			parent = parent->pending.parent;
 		}

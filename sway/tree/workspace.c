@@ -44,8 +44,6 @@ static struct sway_output *group_to_output(
 
 // Callback for ext-workspace-v1 commit events.
 static void handle_commit(struct wl_listener *listener, void *data) {
-	struct sway_server *server =
-		wl_container_of(listener, server, workspace_manager_v1_commit);
 	struct wlr_ext_workspace_v1_commit_event *event = data;
 
 	struct wlr_ext_workspace_v1_request *req, *tmp;
@@ -728,7 +726,7 @@ struct sway_workspace *workspace_auto_back_and_forth(
 	return workspace;
 }
 
-bool workspace_switch(struct sway_workspace *workspace) {
+void workspace_switch(struct sway_workspace *workspace) {
 	struct sway_seat *seat = input_manager_current_seat();
 
 	sway_log(SWAY_DEBUG, "Switching to workspace %p:%s",
@@ -739,7 +737,6 @@ bool workspace_switch(struct sway_workspace *workspace) {
 	}
 	seat_set_focus(seat, next);
 	arrange_workspace(workspace);
-	return true;
 }
 
 bool workspace_is_visible(struct sway_workspace *ws) {
@@ -982,7 +979,7 @@ void workspace_insert_tiling_direct(struct sway_workspace *workspace,
 	node_set_dirty(&con->node);
 }
 
-struct sway_container *workspace_insert_tiling(struct sway_workspace *workspace,
+void workspace_insert_tiling(struct sway_workspace *workspace,
 		struct sway_container *con, int index) {
 	if (con->pending.workspace) {
 		container_detach(con);
@@ -991,7 +988,6 @@ struct sway_container *workspace_insert_tiling(struct sway_workspace *workspace,
 		con = container_split(con, config->default_layout);
 	}
 	workspace_insert_tiling_direct(workspace, con, index);
-	return con;
 }
 
 bool workspace_has_single_visible_container(struct sway_workspace *ws) {
@@ -1055,12 +1051,12 @@ void workspace_add_gaps(struct sway_workspace *ws) {
 	ws->height -= ws->current_gaps.top + ws->current_gaps.bottom;
 }
 
-struct sway_container *workspace_split(struct sway_workspace *workspace,
+void workspace_split(struct sway_workspace *workspace,
 		enum sway_container_layout layout) {
 	if (workspace->tiling->length == 0) {
 		workspace->prev_split_layout = workspace->layout;
 		workspace->layout = layout;
-		return NULL;
+		return;
 	}
 
 	enum sway_container_layout old_layout = workspace->layout;
@@ -1074,8 +1070,6 @@ struct sway_container *workspace_split(struct sway_workspace *workspace,
 			seat_set_focus(seat, &middle->node);
 		}
 	}
-
-	return middle;
 }
 
 void workspace_update_representation(struct sway_workspace *ws) {

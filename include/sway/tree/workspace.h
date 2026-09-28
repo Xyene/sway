@@ -12,10 +12,7 @@ struct sway_view;
 
 struct sway_workspace_state {
 	struct sway_container *fullscreen;
-	double x, y;
-	int width, height;
 	enum sway_container_layout layout;
-	struct sway_output *output;
 	list_t *floating;
 	list_t *tiling;
 
@@ -73,7 +70,7 @@ char *workspace_next_name(const char *output_name);
 struct sway_workspace *workspace_auto_back_and_forth(
 		struct sway_workspace *workspace);
 
-bool workspace_switch(struct sway_workspace *workspace);
+void workspace_switch(struct sway_workspace *workspace);
 
 struct sway_workspace *workspace_by_number(const char* name);
 
@@ -133,14 +130,12 @@ void workspace_add_floating(struct sway_workspace *workspace,
 void workspace_insert_tiling_direct(struct sway_workspace *workspace,
 		struct sway_container *con, int index);
 
-struct sway_container *workspace_insert_tiling(struct sway_workspace *workspace,
+void workspace_insert_tiling(struct sway_workspace *workspace,
 		struct sway_container *con, int index);
-
-void workspace_remove_gaps(struct sway_workspace *ws);
 
 void workspace_add_gaps(struct sway_workspace *ws);
 
-struct sway_container *workspace_split(struct sway_workspace *workspace,
+void workspace_split(struct sway_workspace *workspace,
 		enum sway_container_layout layout);
 
 void workspace_update_representation(struct sway_workspace *ws);

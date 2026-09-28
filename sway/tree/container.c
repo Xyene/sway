@@ -114,7 +114,6 @@ struct sway_container *container_create(struct sway_view *view) {
 	c->alpha = 1.0f;
 	c->marks = create_list();
 
-	wl_signal_init(&c->events.destroy);
 	wl_signal_emit_mutable(&root->events.new_node, &c->node);
 
 	container_update(c);
@@ -540,9 +539,9 @@ void container_reap_empty(struct sway_container *con) {
 	}
 }
 
-struct sway_container *container_flatten(struct sway_container *container) {
+void container_flatten(struct sway_container *container) {
 	if (container->view) {
-		return NULL;
+		return;
 	}
 	while (container && container->pending.children->length == 1) {
 		struct sway_container *child = container->pending.children->items[0];
@@ -551,7 +550,6 @@ struct sway_container *container_flatten(struct sway_container *container) {
 		container_begin_destroy(container);
 		container = parent;
 	}
-	return container;
 }
 
 struct sway_container *container_find_child(struct sway_container *container,
@@ -1636,11 +1634,11 @@ struct sway_container *container_find_mark(char *mark) {
 	return root_find_container(find_by_mark_iterator, mark);
 }
 
-bool container_find_and_unmark(char *mark) {
+void container_find_and_unmark(char *mark) {
 	struct sway_container *con = root_find_container(
 		find_by_mark_iterator, mark);
 	if (!con) {
-		return false;
+		return;
 	}
 
 	for (int i = 0; i < con->marks->length; ++i) {
@@ -1650,10 +1648,9 @@ bool container_find_and_unmark(char *mark) {
 			list_del(con->marks, i);
 			container_update_marks(con);
 			ipc_event_window(con, "mark");
-			return true;
+			return;
 		}
 	}
-	return false;
 }
 
 void container_clear_marks(struct sway_container *con) {
@@ -1749,9 +1746,9 @@ int container_squash(struct sway_container *con) {
 		return 0;
 	}
 	struct sway_container *child = con->pending.children->items[0];
-	int idx = container_sibling_index(con);
 	int change = 0;
 	if (container_is_squashable(con, child)) {
+		int idx = container_sibling_index(con);
 		// con and child are a redundant H/V pair. Destroy them.
 		while (child->pending.children->length) {
 			struct sway_container *current = child->pending.children->items[0];

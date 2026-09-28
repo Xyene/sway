@@ -141,10 +141,6 @@ struct sway_container {
 	float alpha;
 
 	list_t *marks; // char *
-
-	struct {
-		struct wl_signal destroy;
-	} events;
 };
 
 struct sway_container *container_create(struct sway_view *view);
@@ -176,7 +172,7 @@ bool container_has_ancestor(struct sway_container *container,
 
 void container_reap_empty(struct sway_container *con);
 
-struct sway_container *container_flatten(struct sway_container *container);
+void container_flatten(struct sway_container *container);
 
 void container_update_title_bar(struct sway_container *container);
 
@@ -322,9 +318,9 @@ struct sway_container *container_find_mark(char *mark);
 
 /**
  * Find any container that has the given mark and remove the mark from the
- * container. Returns true if it matched a container.
+ * container.
  */
-bool container_find_and_unmark(char *mark);
+void container_find_and_unmark(char *mark);
 
 /**
  * Remove all marks from the container.

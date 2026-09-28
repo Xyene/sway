@@ -106,13 +106,7 @@ static void copy_workspace_state(struct sway_workspace *ws,
 	struct sway_workspace_state *state = &instruction->workspace_state;
 
 	state->fullscreen = ws->fullscreen;
-	state->x = ws->x;
-	state->y = ws->y;
-	state->width = ws->width;
-	state->height = ws->height;
 	state->layout = ws->layout;
-
-	state->output = ws->output;
 	if (state->floating) {
 		state->floating->length = 0;
 	} else {
@@ -151,7 +145,6 @@ static void copy_container_state(struct sway_container *container,
 	}
 
 	memcpy(state, &container->pending, sizeof(struct sway_container_state));
-	state->formatted_title = NULL;
 
 	if (container->pending.formatted_title) {
 		state->formatted_title = strdup(container->pending.formatted_title);
@@ -509,8 +502,7 @@ static int container_get_gaps(struct sway_container *con) {
 }
 
 static void arrange_fullscreen(struct wlr_scene_tree *tree,
-		struct sway_container *fs, struct sway_workspace *ws,
-		int width, int height) {
+		struct sway_container *fs, int width, int height) {
 	struct wlr_scene_node *fs_node;
 	if (fs->view) {
 		fs_node = &fs->view->scene_tree->node;
@@ -624,7 +616,7 @@ static void arrange_output(struct sway_output *output, int width, int height) {
 				wlr_scene_rect_set_size(output->fullscreen_background, width, height);
 
 				arrange_workspace_floating(child);
-				arrange_fullscreen(child->layers.fullscreen, fs, child,
+				arrange_fullscreen(child->layers.fullscreen, fs,
 					width, height);
 			} else {
 				struct wlr_box *area = &output->usable_area;
@@ -698,7 +690,7 @@ static void arrange_root(struct sway_root *root) {
 			}
 		}
 
-		arrange_fullscreen(root->layers.fullscreen_global, fs, NULL,
+		arrange_fullscreen(root->layers.fullscreen_global, fs,
 			root->width, root->height);
 	} else {
 		for (int i = 0; i < root->outputs->length; i++) {
@@ -839,7 +831,6 @@ static bool should_configure(struct sway_node *node,
 static void transaction_commit(struct sway_transaction *transaction) {
 	sway_log(SWAY_DEBUG, "Transaction %p committing with %i instructions",
 			transaction, transaction->instructions->length);
-	transaction->num_waiting = 0;
 	for (int i = 0; i < transaction->instructions->length; ++i) {
 		struct sway_transaction_instruction *instruction =
 			transaction->instructions->items[i];

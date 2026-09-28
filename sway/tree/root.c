@@ -266,17 +266,6 @@ void root_for_each_container(void (*f)(struct sway_container *con, void *data),
 	}
 }
 
-struct sway_output *root_find_output(
-		bool (*test)(struct sway_output *output, void *data), void *data) {
-	for (int i = 0; i < root->outputs->length; ++i) {
-		struct sway_output *output = root->outputs->items[i];
-		if (test(output, data)) {
-			return output;
-		}
-	}
-	return NULL;
-}
-
 struct sway_workspace *root_find_workspace(
 		bool (*test)(struct sway_workspace *ws, void *data), void *data) {
 	struct sway_workspace *result = NULL;

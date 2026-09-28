@@ -36,11 +36,10 @@ static void apply_horiz_layout(list_t *children, struct wlr_box *parent) {
 		if (child->width_fraction <= 0) {
 			if (current_width_fraction <= 0) {
 				child->width_fraction = 1.0;
-			} else if (children->length > new_children) {
+			} else {
+				// A positive or NaN sum requires a child not counted as new.
 				child->width_fraction = current_width_fraction /
 					(children->length - new_children);
-			} else {
-				child->width_fraction = current_width_fraction;
 			}
 		}
 		total_width_fraction += child->width_fraction;
@@ -121,11 +120,10 @@ static void apply_vert_layout(list_t *children, struct wlr_box *parent) {
 		if (child->height_fraction <= 0) {
 			if (current_height_fraction <= 0) {
 				child->height_fraction = 1.0;
-			} else if (children->length > new_children) {
+			} else {
+				// A positive or NaN sum requires a child not counted as new.
 				child->height_fraction = current_height_fraction /
 					(children->length - new_children);
-			} else {
-				child->height_fraction = current_height_fraction;
 			}
 		}
 		total_height_fraction += child->height_fraction;
