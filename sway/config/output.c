@@ -160,8 +160,9 @@ static void supersede_output_config(struct output_config *dst, struct output_con
 	}
 }
 
-// merge_output_config sets all fields in dst that were set in src
-static void merge_output_config(struct output_config *dst, struct output_config *src) {
+// merge_output_config sets fields in dst that were set in src
+static void merge_output_config(struct output_config *dst, struct output_config *src,
+		bool include_background) {
 	if (src->enabled != -1) {
 		dst->enabled = src->enabled;
 	}
@@ -215,17 +216,19 @@ static void merge_output_config(struct output_config *dst, struct output_config 
 		dst->color_profile = src->color_profile;
 		dst->color_transform = src->color_transform;
 	}
-	if (src->background) {
-		free(dst->background);
-		dst->background = strdup(src->background);
-	}
-	if (src->background_option) {
-		free(dst->background_option);
-		dst->background_option = strdup(src->background_option);
-	}
-	if (src->background_fallback) {
-		free(dst->background_fallback);
-		dst->background_fallback = strdup(src->background_fallback);
+	if (include_background) {
+		if (src->background) {
+			free(dst->background);
+			dst->background = strdup(src->background);
+		}
+		if (src->background_option) {
+			free(dst->background_option);
+			dst->background_option = strdup(src->background_option);
+		}
+		if (src->background_fallback) {
+			free(dst->background_fallback);
+			dst->background_fallback = strdup(src->background_fallback);
+		}
 	}
 	if (src->power != -1) {
 		dst->power = src->power;
@@ -256,7 +259,7 @@ void store_output_config(struct output_config *oc) {
 		// config. If the new config is a wildcard, this also merges on top of
 		// old wildcard configs.
 		if (strcmp(old->name, oc->name) == 0) {
-			merge_output_config(old, oc);
+			merge_output_config(old, oc, true);
 			merged = true;
 			continue;
 		}
@@ -481,10 +484,6 @@ static bool output_config_is_disabling(struct output_config *oc) {
 
 static void queue_output_config(struct output_config *oc,
 		struct sway_output *output, struct wlr_output_state *pending) {
-	if (output == root->fallback_output) {
-		return;
-	}
-
 	struct wlr_output *wlr_output = output->wlr_output;
 
 	if (output_config_is_disabling(oc)) {
@@ -631,12 +630,8 @@ static struct wlr_color_transform *get_color_profile(struct wlr_output *output,
 	}
 }
 
-static bool finalize_output_config(struct output_config *oc, struct sway_output *output,
+static void finalize_output_config(struct output_config *oc, struct sway_output *output,
 		const struct wlr_output_state *applied, const struct config_output_state *config_applied) {
-	if (output == root->fallback_output) {
-		return false;
-	}
-
 	struct wlr_output *wlr_output = output->wlr_output;
 	if (oc && !oc->enabled) {
 		sway_log(SWAY_DEBUG, "Disabling output %s", oc->name);
@@ -644,7 +639,7 @@ static bool finalize_output_config(struct output_config *oc, struct sway_output 
 			output_disable(output);
 			wlr_output_layout_remove(root->output_layout, wlr_output);
 		}
-		return true;
+		return;
 	}
 
 	enum scale_filter_mode scale_filter_old = output->scale_filter;
@@ -687,8 +682,6 @@ static bool finalize_output_config(struct output_config *oc, struct sway_output 
 	output->max_render_time = oc && oc->max_render_time > 0 ? oc->max_render_time : 0;
 	output->allow_tearing = oc && oc->allow_tearing > 0;
 	output->hdr = applied->image_description != NULL;
-
-	return true;
 }
 
 static void output_update_position(struct sway_output *output) {
@@ -700,11 +693,10 @@ static void output_update_position(struct sway_output *output) {
 	output->height = output_box.height;
 }
 
-// find_output_config_from_list returns a merged output_config containing all
-// stored configuration that applies to the specified output.
+// Find and merge the configurations that apply to the specified output.
 static struct output_config *find_output_config_from_list(
 		struct output_config **configs, size_t configs_len,
-		struct sway_output *sway_output) {
+		struct sway_output *sway_output, bool include_background) {
 	const char *name = sway_output->wlr_output->name;
 	struct output_config *result = new_output_config(name);
 	if (result == NULL) {
@@ -723,7 +715,7 @@ static struct output_config *find_output_config_from_list(
 		for (size_t idx = 0; idx < configs_len; idx++) {
 			oc = configs[idx];
 			if (strcmp(oc->name, *name) == 0) {
-				merge_output_config(result, oc);
+				merge_output_config(result, oc, include_background);
 			}
 		}
 	}
@@ -734,7 +726,7 @@ static struct output_config *find_output_config_from_list(
 struct output_config *find_output_config(struct sway_output *sway_output) {
 	return find_output_config_from_list(
 			(struct output_config **)config->output_configs->items,
-			config->output_configs->length, sway_output);
+			config->output_configs->length, sway_output, true);
 }
 
 static bool config_has_manual_mode(struct output_config *oc) {
@@ -1133,13 +1125,15 @@ bool apply_output_configs(struct output_config **ocs, size_t ocs_len,
 	struct sway_output *sway_output;
 	wl_list_for_each(sway_output, &root->all_outputs, link) {
 		if (sway_output == root->fallback_output) {
+			// The fallback must not be queued or finalized as a physical output.
 			configs_len--;
 			continue;
 		}
 
 		struct matched_output_config *config = &configs[config_idx++];
 		config->output = sway_output;
-		config->config = find_output_config_from_list(ocs, ocs_len, sway_output);
+		// Backgrounds are applied separately from the stored configurations by swaybg.
+		config->config = find_output_config_from_list(ocs, ocs_len, sway_output, false);
 	}
 
 	sort_output_configs_by_priority(configs, configs_len);
