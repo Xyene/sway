@@ -50,7 +50,6 @@ wlroots = dependency('wlroots-0.21', version: wlroots_version, fallback: 'wlroot
 wlroots_features = {
 	'xwayland': false,
 	'libinput_backend': false,
-	'session': false,
 }
 foreach name, _ : wlroots_features
 	var_name = 'have_' + name.underscorify()
@@ -208,7 +207,6 @@ endif
 
 config = configuration_data()
 config.set('datadir', join_paths(prefix, datadir))
-config.set('prefix', prefix)
 config.set('sysconfdir', join_paths(prefix, sysconfdir))
 
 configure_file(
