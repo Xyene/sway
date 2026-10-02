@@ -536,7 +536,8 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
  *----------------------------------------*/
 
 static void check_focus_follows_mouse(struct sway_seat *seat,
-		struct seatop_default_event *e, struct sway_node *hovered_node) {
+		struct seatop_default_event *e, struct sway_node *hovered_node,
+		struct wlr_surface *surface) {
 	struct sway_node *focus = seat_get_focus(seat);
 
 	// This is the case if a layer-shell surface is hovered.
@@ -547,11 +548,6 @@ static void check_focus_follows_mouse(struct sway_seat *seat,
 		if (wlr_output == NULL) {
 			return;
 		}
-
-		struct wlr_surface *surface = NULL;
-		double sx, sy;
-		node_at_coords(seat, seat->cursor->cursor->x, seat->cursor->cursor->y,
-				&surface, &sx, &sy);
 
 		// Focus topmost layer surface
 		struct wlr_layer_surface_v1 *layer = NULL;
@@ -609,7 +605,7 @@ static void handle_pointer_motion(struct sway_seat *seat, uint32_t time_msec) {
 			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
 
 	if (config->focus_follows_mouse != FOLLOWS_NO) {
-		check_focus_follows_mouse(seat, e, node);
+		check_focus_follows_mouse(seat, e, node, surface);
 	}
 
 	if (surface) {
@@ -638,7 +634,7 @@ static void handle_tablet_tool_motion(struct sway_seat *seat,
 			cursor->cursor->x, cursor->cursor->y, &surface, &sx, &sy);
 
 	if (config->focus_follows_mouse != FOLLOWS_NO) {
-		check_focus_follows_mouse(seat, e, node);
+		check_focus_follows_mouse(seat, e, node, surface);
 	}
 
 	if (surface) {
