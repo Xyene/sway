@@ -47,7 +47,6 @@ struct sway_tablet *sway_tablet_create(struct sway_seat *seat,
 
 	wl_list_insert(&seat->cursor->tablets, &tablet->link);
 
-	device->tablet = tablet;
 	tablet->seat_device = device;
 
 	return tablet;

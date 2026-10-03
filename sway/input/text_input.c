@@ -124,12 +124,12 @@ static void handle_im_destroy(struct wl_listener *listener, void *data) {
 }
 
 static void constrain_popup(struct sway_input_popup *popup) {
-	struct sway_text_input *text_input =
-		relay_get_focused_text_input(popup->relay);
-
 	if (!popup->desc.relative) {
 		return;
 	}
+
+	struct sway_text_input *text_input =
+		relay_get_focused_text_input(popup->relay);
 
 	struct wlr_box parent = {0};
 	wlr_scene_node_coords(&popup->desc.relative->parent->node, &parent.x, &parent.y);
@@ -515,7 +515,6 @@ static void handle_im_new_popup_surface(struct wl_listener *listener,
 
 	popup->relay = relay;
 	popup->popup_surface = data;
-	popup->popup_surface->data = popup;
 
 	popup->scene_tree = wlr_scene_tree_create(root->layers.popup);
 	if (!popup->scene_tree) {

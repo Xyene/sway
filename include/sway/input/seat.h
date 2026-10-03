@@ -76,7 +76,6 @@ struct sway_seat_node {
 
 struct sway_drag {
 	struct sway_seat *seat;
-	struct wlr_drag *wlr_drag;
 	struct wl_listener destroy;
 };
 

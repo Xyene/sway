@@ -406,7 +406,6 @@ static void drag_handle_destroy(struct wl_listener *listener, void *data) {
 		seat_set_focus_surface(seat, unmanaged, false);
 	}
 
-	drag->wlr_drag->data = NULL;
 	wl_list_remove(&drag->destroy.link);
 	free(drag);
 }
@@ -447,8 +446,6 @@ static void handle_start_drag(struct wl_listener *listener, void *data) {
 		return;
 	}
 	drag->seat = seat;
-	drag->wlr_drag = wlr_drag;
-	wlr_drag->data = drag;
 
 	drag->destroy.notify = drag_handle_destroy;
 	wl_signal_add(&wlr_drag->events.destroy, &drag->destroy);
