@@ -50,6 +50,36 @@ struct input_config *new_input_config(const char* identifier) {
 	return input;
 }
 
+// Merges the fields that sway_keyboard_compile_keymap() reads.
+static void merge_input_config_xkb(struct input_config *dst,
+		struct input_config *src) {
+	if (src->xkb_file_is_set) {
+		free(dst->xkb_file);
+		dst->xkb_file = src->xkb_file ? strdup(src->xkb_file) : NULL;
+		dst->xkb_file_is_set = dst->xkb_file != NULL;
+	}
+	if (src->xkb_layout) {
+		free(dst->xkb_layout);
+		dst->xkb_layout = strdup(src->xkb_layout);
+	}
+	if (src->xkb_model) {
+		free(dst->xkb_model);
+		dst->xkb_model = strdup(src->xkb_model);
+	}
+	if (src->xkb_options) {
+		free(dst->xkb_options);
+		dst->xkb_options = strdup(src->xkb_options);
+	}
+	if (src->xkb_rules) {
+		free(dst->xkb_rules);
+		dst->xkb_rules = strdup(src->xkb_rules);
+	}
+	if (src->xkb_variant) {
+		free(dst->xkb_variant);
+		dst->xkb_variant = strdup(src->xkb_variant);
+	}
+}
+
 void merge_input_config(struct input_config *dst, struct input_config *src) {
 	if (src->accel_profile != INT_MIN) {
 		dst->accel_profile = src->accel_profile;
@@ -117,31 +147,7 @@ void merge_input_config(struct input_config *dst, struct input_config *src) {
 	if (src->tap_button_map != INT_MIN) {
 		dst->tap_button_map = src->tap_button_map;
 	}
-	if (src->xkb_file_is_set) {
-		free(dst->xkb_file);
-		dst->xkb_file = src->xkb_file ? strdup(src->xkb_file) : NULL;
-		dst->xkb_file_is_set = dst->xkb_file != NULL;
-	}
-	if (src->xkb_layout) {
-		free(dst->xkb_layout);
-		dst->xkb_layout = strdup(src->xkb_layout);
-	}
-	if (src->xkb_model) {
-		free(dst->xkb_model);
-		dst->xkb_model = strdup(src->xkb_model);
-	}
-	if (src->xkb_options) {
-		free(dst->xkb_options);
-		dst->xkb_options = strdup(src->xkb_options);
-	}
-	if (src->xkb_rules) {
-		free(dst->xkb_rules);
-		dst->xkb_rules = strdup(src->xkb_rules);
-	}
-	if (src->xkb_variant) {
-		free(dst->xkb_variant);
-		dst->xkb_variant = strdup(src->xkb_variant);
-	}
+	merge_input_config_xkb(dst, src);
 	if (src->xkb_numlock != INT_MIN) {
 		dst->xkb_numlock = src->xkb_numlock;
 	}
@@ -196,9 +202,9 @@ static bool validate_xkb_merge(struct input_config *dest,
 		struct input_config *src, char **xkb_error) {
 	struct input_config *temp = new_input_config("temp");
 	if (dest) {
-		merge_input_config(temp, dest);
+		merge_input_config_xkb(temp, dest);
 	}
-	merge_input_config(temp, src);
+	merge_input_config_xkb(temp, src);
 
 	struct xkb_keymap *keymap = sway_keyboard_compile_keymap(temp, xkb_error);
 	free_input_config(temp);
