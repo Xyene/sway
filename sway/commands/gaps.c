@@ -132,7 +132,6 @@ static void configure_gaps(struct sway_workspace *ws, void *_data) {
 	if (ws->gaps_inner < 0) {
 		ws->gaps_inner = 0;
 	}
-	prevent_invalid_outer_gaps();
 	arrange_workspace(ws);
 }
 

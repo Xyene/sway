@@ -2,16 +2,10 @@
 #include "sway/commands.h"
 #include "sway/config.h"
 
+// The command's input_config is freshly created, holds a single tool_mode
+// command and sets each tool type at most once, so tools has no duplicates.
 static void set_tool_mode(struct input_config *ic,
 		enum wlr_tablet_tool_type type, enum sway_tablet_tool_mode mode) {
-	for (int i = 0; i < ic->tools->length; i++) {
-		struct input_config_tool *tool = ic->tools->items[i];
-		if (tool->type == type) {
-			tool->mode = mode;
-			return;
-		}
-	}
-
 	struct input_config_tool *tool = calloc(1, sizeof(*tool));
 	if (tool) {
 		tool->type = type;

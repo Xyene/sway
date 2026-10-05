@@ -141,7 +141,6 @@ struct cmd_results *cmd_layout(int argc, char **argv) {
 			struct sway_container *parent = container->pending.parent;
 			if (parent && parent->pending.children->length == 1) {
 				struct sway_container *child = container->pending.children->items[0];
-				struct sway_container *parent = container->pending.parent;
 				container_replace(container, child);
 				container_begin_destroy(container);
 				container = parent;

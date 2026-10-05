@@ -380,14 +380,9 @@ struct cmd_results *config_command(char *exec, char **new_block) {
 	// Determine the command handler
 	sway_log(SWAY_INFO, "Config command: %s", exec);
 	const struct cmd_handler *handler = find_core_handler(argv[0]);
-	if (!handler || !handler->handle) {
-		if (handler) {
-			results = cmd_results_new(CMD_INVALID,
-				"Command '%s' is shimmed, but unimplemented", argv[0]);
-		} else {
-			results = cmd_results_new(CMD_INVALID,
-				"Unknown/invalid command '%s'", argv[0]);
-		}
+	if (!handler) {
+		results = cmd_results_new(CMD_INVALID,
+			"Unknown/invalid command '%s'", argv[0]);
 		goto cleanup;
 	}
 
@@ -442,11 +437,7 @@ struct cmd_results *config_subcommand(char **argv, int argc,
 		return cmd_results_new(CMD_INVALID,
 				"Unknown/invalid command '%s'", argv[0]);
 	}
-	if (handler->handle) {
-		return handler->handle(argc - 1, argv + 1);
-	}
-	return cmd_results_new(CMD_INVALID,
-			"The command '%s' is shimmed, but unimplemented", argv[0]);
+	return handler->handle(argc - 1, argv + 1);
 }
 
 struct cmd_results *config_commands_command(char *exec) {

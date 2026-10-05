@@ -788,18 +788,11 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 				"can be moved to an absolute position");
 	}
 
-	if (!argc) {
-		return cmd_results_new(CMD_INVALID, "%s", expected_position_syntax);
-	}
-
 	bool absolute = false;
 	if (strcmp(argv[0], "absolute") == 0) {
 		absolute = true;
 		--argc;
 		++argv;
-	}
-	if (!argc) {
-		return cmd_results_new(CMD_INVALID, "%s", expected_position_syntax);
 	}
 	if (strcmp(argv[0], "position") == 0) {
 		--argc;
