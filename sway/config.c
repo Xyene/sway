@@ -516,31 +516,29 @@ bool load_main_config(const char *file, bool is_active, bool validating) {
 	// Only really necessary if not explicitly `font` is set in the config.
 	config_update_font_height();
 
-	if (!validating) {
-		input_manager_verify_fallback_seat();
+	input_manager_verify_fallback_seat();
 
-		for (int i = 0; i < config->input_configs->length; i++) {
-			input_manager_apply_input_config(config->input_configs->items[i]);
-		}
+	for (int i = 0; i < config->input_configs->length; i++) {
+		input_manager_apply_input_config(config->input_configs->items[i]);
+	}
 
-		for (int i = 0; i < config->input_type_configs->length; i++) {
-			input_manager_apply_input_config(
-					config->input_type_configs->items[i]);
-		}
+	for (int i = 0; i < config->input_type_configs->length; i++) {
+		input_manager_apply_input_config(
+				config->input_type_configs->items[i]);
+	}
 
-		for (int i = 0; i < config->seat_configs->length; i++) {
-			input_manager_apply_seat_config(config->seat_configs->items[i]);
-		}
-		sway_switch_retrigger_bindings_for_all();
+	for (int i = 0; i < config->seat_configs->length; i++) {
+		input_manager_apply_seat_config(config->seat_configs->items[i]);
+	}
+	sway_switch_retrigger_bindings_for_all();
 
-		spawn_swaybg();
+	spawn_swaybg();
 
-		config->reloading = false;
-		if (is_active) {
-			request_modeset();
-			if (config->swaynag_config_errors.client != NULL) {
-				swaynag_show(&config->swaynag_config_errors);
-			}
+	config->reloading = false;
+	if (is_active) {
+		request_modeset();
+		if (config->swaynag_config_errors.client != NULL) {
+			swaynag_show(&config->swaynag_config_errors);
 		}
 	}
 

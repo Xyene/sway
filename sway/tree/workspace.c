@@ -524,7 +524,6 @@ struct sway_workspace *workspace_by_name(const char *name) {
 	} else if (strcmp(name, "current") == 0) {
 		return current;
 	} else if (strcasecmp(name, "back_and_forth") == 0) {
-		struct sway_seat *seat = input_manager_current_seat();
 		if (!seat->prev_workspace_name) {
 			return NULL;
 		}

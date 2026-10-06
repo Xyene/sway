@@ -694,9 +694,11 @@ static void output_update_position(struct sway_output *output) {
 }
 
 // Find and merge the configurations that apply to the specified output.
+// Backgrounds are not merged: the result only drives modesetting, and swaybg
+// reads backgrounds from the stored configurations.
 static struct output_config *find_output_config_from_list(
 		struct output_config **configs, size_t configs_len,
-		struct sway_output *sway_output, bool include_background) {
+		struct sway_output *sway_output) {
 	const char *name = sway_output->wlr_output->name;
 	struct output_config *result = new_output_config(name);
 	if (result == NULL) {
@@ -715,7 +717,7 @@ static struct output_config *find_output_config_from_list(
 		for (size_t idx = 0; idx < configs_len; idx++) {
 			oc = configs[idx];
 			if (strcmp(oc->name, *name) == 0) {
-				merge_output_config(result, oc, include_background);
+				merge_output_config(result, oc, false);
 			}
 		}
 	}
@@ -726,7 +728,7 @@ static struct output_config *find_output_config_from_list(
 struct output_config *find_output_config(struct sway_output *sway_output) {
 	return find_output_config_from_list(
 			(struct output_config **)config->output_configs->items,
-			config->output_configs->length, sway_output, true);
+			config->output_configs->length, sway_output);
 }
 
 static bool config_has_manual_mode(struct output_config *oc) {
@@ -1132,8 +1134,7 @@ bool apply_output_configs(struct output_config **ocs, size_t ocs_len,
 
 		struct matched_output_config *config = &configs[config_idx++];
 		config->output = sway_output;
-		// Backgrounds are applied separately from the stored configurations by swaybg.
-		config->config = find_output_config_from_list(ocs, ocs_len, sway_output, false);
+		config->config = find_output_config_from_list(ocs, ocs_len, sway_output);
 	}
 
 	sort_output_configs_by_priority(configs, configs_len);

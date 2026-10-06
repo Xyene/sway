@@ -71,8 +71,7 @@ void set_xdg_decoration_mode(struct sway_xdg_decoration *deco) {
 	bool floating;
 	if (view->container) {
 		floating = container_is_floating(view->container);
-		bool csd = false;
-		csd = client_mode ==
+		bool csd = client_mode ==
 			WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
 		view_update_csd_from_client(view, csd);
 		arrange_container(view->container);
