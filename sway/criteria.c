@@ -751,12 +751,8 @@ static void skip_spaces(char **head) {
 
 // Remove escaping slashes from value
 static void unescape(char *value) {
-	if (!strchr(value, '\\')) {
-		return;
-	}
-	char *copy = calloc(strlen(value) + 1, 1);
 	char *readhead = value;
-	char *writehead = copy;
+	char *writehead = value;
 	while (*readhead) {
 		if (*readhead == '\\' && *(readhead + 1) == '"') {
 			// skip the slash
@@ -766,8 +762,7 @@ static void unescape(char *value) {
 		++writehead;
 		++readhead;
 	}
-	strcpy(value, copy);
-	free(copy);
+	*writehead = '\0';
 }
 
 /**
