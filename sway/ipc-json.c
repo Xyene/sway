@@ -709,8 +709,6 @@ static void ipc_json_describe_view(struct sway_container *c, json_object *object
 }
 
 static void ipc_json_describe_container(struct sway_container *c, json_object *object) {
-	json_object_object_add(object, "name",
-			c->title ? json_object_new_string(c->title) : NULL);
 	bool floating = container_is_floating(c);
 	if (floating) {
 		json_object_object_add(object, "type",
@@ -759,7 +757,6 @@ static void ipc_json_describe_container(struct sway_container *c, json_object *o
 				ipc_json_border_description(c->current.border)));
 	json_object_object_add(object, "current_border_width",
 			json_object_new_int(c->current.border_thickness));
-	json_object_object_add(object, "floating_nodes", json_object_new_array());
 
 	struct wlr_box deco_box = {0, 0, 0, 0};
 	get_deco_rect(c, &deco_box);
