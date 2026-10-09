@@ -164,8 +164,6 @@ static void copy_container_state(struct sway_container *container,
 		// we copy the state.
 		state->children = create_list();
 		list_cat(state->children, container->pending.children);
-	} else {
-		state->children = NULL;
 	}
 
 	struct sway_seat *seat = input_manager_current_seat();
@@ -924,7 +922,6 @@ static void set_instruction_ready(
 	if (instruction->waiting && transaction->num_waiting > 0 &&
 			--transaction->num_waiting == 0) {
 		sway_log(SWAY_DEBUG, "Transaction %p is ready", transaction);
-		wl_event_source_timer_update(transaction->timer, 0);
 	}
 
 	instruction->node->instruction = NULL;
