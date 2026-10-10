@@ -119,11 +119,6 @@ static bool ipc_parse_config(
 	}
 
 	json_object *bindings = json_object_object_get(bar_config, "bindings");
-	while (config->bindings->length) {
-		struct swaybar_binding *binding = config->bindings->items[0];
-		list_del(config->bindings, 0);
-		free_binding(binding);
-	}
 	if (bindings) {
 		int length = json_object_array_length(bindings);
 		for (int i = 0; i < length; ++i) {
@@ -187,12 +182,6 @@ static bool ipc_parse_config(
 	}
 
 	json_object *outputs = json_object_object_get(bar_config, "outputs");
-	struct config_output *output, *tmp;
-	wl_list_for_each_safe(output, tmp, &config->outputs, link) {
-		wl_list_remove(&output->link);
-		free(output->name);
-		free(output);
-	}
 	if (outputs) {
 		int length = json_object_array_length(outputs);
 		for (int i = 0; i < length; ++i) {
@@ -285,9 +274,6 @@ static bool ipc_parse_config(
 #if HAVE_TRAY
 	json_object *tray_outputs, *tray_padding, *tray_bindings, *icon_theme;
 
-	if (config->tray_outputs && config->tray_outputs->length) {
-		list_free_items_and_destroy(config->tray_outputs);
-	}
 	if ((json_object_object_get_ex(bar_config, "tray_outputs", &tray_outputs))) {
 		config->tray_outputs = create_list();
 		int length = json_object_array_length(tray_outputs);
@@ -308,12 +294,6 @@ static bool ipc_parse_config(
 		config->tray_padding = json_object_get_int(tray_padding);
 	}
 
-	struct tray_binding *tray_bind = NULL, *tmp_tray_bind = NULL;
-	wl_list_for_each_safe(tray_bind, tmp_tray_bind, &config->tray_bindings,
-			link) {
-		wl_list_remove(&tray_bind->link);
-		free_tray_binding(tray_bind);
-	}
 	if ((json_object_object_get_ex(bar_config, "tray_bindings", &tray_bindings))) {
 		int length = json_object_array_length(tray_bindings);
 		for (int i = 0; i < length; ++i) {
