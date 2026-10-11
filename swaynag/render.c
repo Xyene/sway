@@ -257,10 +257,6 @@ void render_frame(struct swaynag *swaynag) {
 			CAIRO_CONTENT_COLOR_ALPHA, NULL);
 	cairo_t *cairo = cairo_create(recorder);
 	cairo_scale(cairo, swaynag->scale, swaynag->scale);
-	cairo_save(cairo);
-	cairo_set_operator(cairo, CAIRO_OPERATOR_CLEAR);
-	cairo_paint(cairo);
-	cairo_restore(cairo);
 	uint32_t height = render_to_cairo(cairo, swaynag);
 	if (height != swaynag->height) {
 		zwlr_layer_surface_v1_set_size(swaynag->layer_surface, 0, height);
