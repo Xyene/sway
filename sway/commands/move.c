@@ -213,8 +213,6 @@ static void container_move_to_workspace(struct sway_container *container,
 			workspace_get_box(old_workspace, &old_workspace_box);
 			floating_fix_coordinates(container, &old_workspace_box, &workspace_box);
 			if (container->scratchpad && workspace->output) {
-				struct wlr_box output_box;
-				output_get_box(workspace->output, &output_box);
 				container->transform = workspace_box;
 			}
 		}
@@ -836,7 +834,7 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 		return cmd_results_new(CMD_FAILURE, "%s", expected_position_syntax);
 	}
 
-	struct movement_amount lx = { .amount = 0, .unit = MOVEMENT_UNIT_INVALID };
+	struct movement_amount lx;
 	// X direction
 	int num_consumed_args = parse_movement_amount(argc, argv, &lx);
 	argc -= num_consumed_args;
@@ -849,11 +847,10 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 		return cmd_results_new(CMD_FAILURE, "%s", expected_position_syntax);
 	}
 
-	struct movement_amount ly = { .amount = 0, .unit = MOVEMENT_UNIT_INVALID };
+	struct movement_amount ly;
 	// Y direction
 	num_consumed_args = parse_movement_amount(argc, argv, &ly);
 	argc -= num_consumed_args;
-	argv += num_consumed_args;
 	if (argc > 0) {
 		return cmd_results_new(CMD_INVALID, "%s", expected_position_syntax);
 	}
@@ -862,7 +859,8 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 	}
 
 	struct sway_workspace *ws = container->pending.workspace;
-	if (!ws) {
+	// Absolute positions don't use workspace coordinates and reject ppt units.
+	if (!ws && !absolute) {
 		struct sway_seat *seat = config->handler_context.seat;
 		ws = seat_get_focused_workspace(seat);
 	}
@@ -879,7 +877,6 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 		}
 		// Convert to px
 		lx.amount = ws->width * lx.amount / 100;
-		lx.unit = MOVEMENT_UNIT_PX;
 		// Falls through
 	case MOVEMENT_UNIT_PX:
 	case MOVEMENT_UNIT_DEFAULT:
@@ -901,7 +898,6 @@ static struct cmd_results *cmd_move_to_position(int argc, char **argv) {
 		}
 		// Convert to px
 		ly.amount = ws->height * ly.amount / 100;
-		ly.unit = MOVEMENT_UNIT_PX;
 		// Falls through
 	case MOVEMENT_UNIT_PX:
 	case MOVEMENT_UNIT_DEFAULT:

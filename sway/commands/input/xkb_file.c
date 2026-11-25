@@ -15,10 +15,8 @@ struct cmd_results *input_cmd_xkb_file(int argc, char **argv) {
 		return cmd_results_new(CMD_FAILURE, "No input device defined.");
 	}
 
-	if (strcmp(argv[0], "-") == 0) {
-		free(ic->xkb_file);
-		ic->xkb_file = NULL;
-	} else {
+	// The per-command config starts with a NULL xkb_file; "-" clears on merge.
+	if (strcmp(argv[0], "-") != 0) {
 		ic->xkb_file = strdup(argv[0]);
 		if (!expand_path(&ic->xkb_file)) {
 			error = cmd_results_new(CMD_INVALID, "Invalid syntax (%s)",

@@ -343,8 +343,6 @@ static struct cmd_results *cmd_bindsym_or_bindcode(int argc, char **argv,
 	binding->input = strdup("*");
 	binding->keys = create_list();
 	binding->group = XKB_LAYOUT_INVALID;
-	binding->modifiers = 0;
-	binding->flags = 0;
 	binding->type = bindcode ? BINDING_KEYCODE : BINDING_KEYSYM;
 
 	bool exclude_titlebar = false;

@@ -1,4 +1,3 @@
-#include <limits.h>
 #include <string.h>
 #include <strings.h>
 #include <wlr/config.h>
@@ -67,14 +66,13 @@ static void toggle_select_send_events_for_device(struct input_config *ic,
 	if (!wlr_input_device_is_libinput(input_device->wlr_device)) {
 		return;
 	}
-	// Get the currently set event mode since ic is a new config that will be
-	// merged on the existing later. It should be set to INT_MIN before this.
-	ic->send_events = libinput_device_config_send_events_get_mode(
+	// The new config does not contain the device's current mode.
+	int current_mode = libinput_device_config_send_events_get_mode(
 			wlr_libinput_get_device_handle(input_device->wlr_device));
 
 	int index;
 	for (index = 0; index < argc; ++index) {
-		if (mode_for_name(argv[index]) == ic->send_events) {
+		if (mode_for_name(argv[index]) == current_mode) {
 			++index;
 			break;
 		}
@@ -144,15 +142,9 @@ struct cmd_results *input_cmd_events(int argc, char **argv) {
 			}
 		}
 
+		// Wildcard and type toggles update separate per-device configs; the
+		// fresh command config retains its unset send_events value.
 		toggle_send_events(argc - 1, argv + 1);
-
-		if (strcmp(ic->identifier, "*") == 0 || has_prefix(ic->identifier, "type:")) {
-			// Update the device input configs and then reset the type/wildcard
-			// config send events mode so that is does not override the device
-			// ones. The device ones will be applied when attempting to apply
-			// the type/wildcard config
-			ic->send_events = INT_MIN;
-		}
 	} else {
 		return cmd_results_new(CMD_INVALID,
 			"Expected 'events <enabled|disabled|disabled_on_external_mouse|"

@@ -81,7 +81,6 @@ static struct cmd_results *bar_cmd_bind(int argc, char **argv, bool code,
 		return cmd_results_new(CMD_FAILURE, "Unable to allocate bar binding");
 	}
 
-	binding->release = false;
 	if (strcmp("--release", argv[0]) == 0) {
 		binding->release = true;
 		argv++;

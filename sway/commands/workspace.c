@@ -112,10 +112,6 @@ static struct cmd_results *cmd_workspace_gaps(int argc, char **argv,
 		return cmd_results_new(CMD_INVALID, "%s", expected);
 	}
 
-	// Prevent invalid gaps configurations.
-	if (wsc->gaps_inner != INT_MIN && wsc->gaps_inner < 0) {
-		wsc->gaps_inner = 0;
-	}
 	prevent_invalid_outer_gaps(wsc);
 
 	return error;
@@ -135,11 +131,8 @@ struct cmd_results *cmd_workspace(int argc, char **argv) {
 			output_location = i;
 			break;
 		}
-	}
-	for (int i = 0; i < argc; ++i) {
-		if (strcasecmp(argv[i], "gaps") == 0) {
+		if (gaps_location < 0 && strcasecmp(argv[i], "gaps") == 0) {
 			gaps_location = i;
-			break;
 		}
 	}
 	if (output_location == 0) {
