@@ -112,13 +112,12 @@ struct sway_seat {
 
 	uint32_t last_button_serial;
 
-	uint32_t idle_inhibit_sources, idle_wake_sources;
+	uint32_t idle_inhibit_sources;
 
 	list_t *deferred_bindings; // struct sway_binding
 
 	struct sway_input_method_relay im_relay;
 
-	struct wl_listener focus_destroy;
 	struct wl_listener new_node;
 	struct wl_listener request_start_drag;
 	struct wl_listener start_drag;

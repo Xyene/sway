@@ -49,17 +49,6 @@ uint32_t get_modifier_mask_by_name(const char *name) {
 	return 0;
 }
 
-const char *get_modifier_name_by_mask(uint32_t modifier) {
-	int i;
-	for (i = 0; i < (int)(sizeof(modifiers) / sizeof(struct modifier_key)); ++i) {
-		if (modifiers[i].mod == modifier) {
-			return modifiers[i].name;
-		}
-	}
-
-	return NULL;
-}
-
 int get_modifier_names(const char **names, uint32_t modifier_masks) {
 	int length = 0;
 	int i;
@@ -82,21 +71,17 @@ static bool state_erase_key(struct sway_shortcut_state *state,
 	bool found = false;
 	size_t j = 0;
 	for (size_t i = 0; i < state->npressed; ++i) {
-		if (i > j) {
-			state->pressed_keys[j] = state->pressed_keys[i];
-			state->pressed_keycodes[j] = state->pressed_keycodes[i];
-		}
 		if (state->pressed_keycodes[i] != keycode) {
+			if (i > j) {
+				state->pressed_keys[j] = state->pressed_keys[i];
+				state->pressed_keycodes[j] = state->pressed_keycodes[i];
+			}
 			++j;
 		} else {
 			found = true;
 		}
 	}
-	while(state->npressed > j) {
-		--state->npressed;
-		state->pressed_keys[state->npressed] = 0;
-		state->pressed_keycodes[state->npressed] = 0;
-	}
+	state->npressed = j;
 	state->current_key = 0;
 	return found;
 }

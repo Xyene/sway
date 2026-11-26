@@ -543,7 +543,7 @@ struct sway_seat *seat_create(const char *seat_name) {
 	seat->destroy.notify = handle_seat_destroy;
 	wl_signal_add(&seat->wlr_seat->events.destroy, &seat->destroy);
 
-	seat->idle_inhibit_sources = seat->idle_wake_sources =
+	seat->idle_inhibit_sources =
 		IDLE_SOURCE_KEYBOARD |
 		IDLE_SOURCE_POINTER |
 		IDLE_SOURCE_TOUCH |
@@ -1488,7 +1488,6 @@ void seat_apply_config(struct sway_seat *seat,
 	}
 
 	seat->idle_inhibit_sources = seat_config->idle_inhibit_sources;
-	seat->idle_wake_sources = seat_config->idle_wake_sources;
 
 	wl_list_for_each(seat_device, &seat->devices, link) {
 		seat_configure_device(seat, seat_device->input_device);

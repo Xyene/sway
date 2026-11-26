@@ -18,10 +18,6 @@
 struct sway_cursor {
 	struct sway_seat *seat;
 	struct wlr_cursor *cursor;
-	struct {
-		double x, y;
-		struct sway_node *node;
-	} previous;
 	struct wlr_xcursor_manager *xcursor_manager;
 	struct wl_list tablets;
 	struct wl_list tablet_pads;

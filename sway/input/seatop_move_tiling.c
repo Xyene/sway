@@ -34,7 +34,6 @@ static void handle_end(struct sway_seat *seat) {
 	struct seatop_move_tiling_event *e = seat->seatop_data;
 	wl_list_remove(&e->target_node_destroy.link);
 	wlr_scene_node_destroy(&e->indicator_rect->node);
-	e->indicator_rect = NULL;
 }
 
 // Update target_node and its destruction listener
