@@ -177,15 +177,16 @@ void sway_idle_inhibit_v1_check_active(void) {
 bool sway_idle_inhibit_manager_v1_init(void) {
 	struct sway_idle_inhibit_manager_v1 *manager = &server.idle_inhibit_manager_v1;
 
-	manager->wlr_manager = wlr_idle_inhibit_v1_create(server.wl_display);
-	if (!manager->wlr_manager) {
+	struct wlr_idle_inhibit_manager_v1 *wlr_manager =
+		wlr_idle_inhibit_v1_create(server.wl_display);
+	if (!wlr_manager) {
 		return false;
 	}
 
-	wl_signal_add(&manager->wlr_manager->events.new_inhibitor,
+	wl_signal_add(&wlr_manager->events.new_inhibitor,
 		&manager->new_idle_inhibitor_v1);
 	manager->new_idle_inhibitor_v1.notify = handle_idle_inhibitor_v1;
-	wl_signal_add(&manager->wlr_manager->events.destroy,
+	wl_signal_add(&wlr_manager->events.destroy,
 		&manager->manager_destroy);
 	manager->manager_destroy.notify = handle_manager_destroy;
 	wl_list_init(&manager->inhibitors);

@@ -189,9 +189,6 @@ struct input_config {
 	struct wlr_box *mapped_to_region;
 
 	list_t *tools;
-
-	bool capturable;
-	struct wlr_box region;
 };
 
 /**
@@ -247,7 +244,7 @@ struct seat_config {
 	enum seat_config_allow_constrain allow_constrain;
 	enum seat_config_shortcuts_inhibit shortcuts_inhibit;
 	enum seat_keyboard_grouping keyboard_grouping;
-	uint32_t idle_inhibit_sources, idle_wake_sources;
+	uint32_t idle_inhibit_sources;
 	struct {
 		char *name;
 		int size;
@@ -503,18 +500,10 @@ struct sway_config {
 	list_t *input_type_configs;
 	list_t *seat_configs;
 	list_t *criteria;
-	list_t *no_focus;
-	list_t *active_bar_modifiers;
 	struct sway_mode *current_mode;
 	struct bar_config *current_bar;
 	uint32_t floating_mod;
 	bool floating_mod_inverse;
-	uint32_t dragging_key;
-	uint32_t resizing_key;
-	char *floating_scroll_up_cmd;
-	char *floating_scroll_down_cmd;
-	char *floating_scroll_left_cmd;
-	char *floating_scroll_right_cmd;
 	enum sway_container_layout default_orientation;
 	enum sway_container_layout default_layout;
 	char *font; // Used for IPC.
@@ -540,7 +529,6 @@ struct sway_config {
 	enum mouse_warping_mode mouse_warping;
 	enum focus_wrapping_mode focus_wrapping;
 	bool active;
-	bool failed;
 	bool reloading;
 	bool reading;
 	bool validating;
@@ -578,8 +566,6 @@ struct sway_config {
 		struct border_colors focused_tab_title;
 		struct border_colors unfocused;
 		struct border_colors urgent;
-		struct border_colors placeholder;
-		float background[4];
 	} border_colors;
 
 	bool has_focused_tab_title;
@@ -674,8 +660,6 @@ struct seat_config *new_seat_config(const char* name);
 
 void merge_seat_config(struct seat_config *dst, struct seat_config *src);
 
-struct seat_config *copy_seat_config(struct seat_config *seat);
-
 void free_seat_config(struct seat_config *ic);
 
 struct seat_attachment_config *seat_attachment_config_new(void);
@@ -684,8 +668,6 @@ struct seat_attachment_config *seat_config_get_attachment(
 		struct seat_config *seat_config, char *identifier);
 
 struct seat_config *store_seat_config(struct seat_config *seat);
-
-int output_name_cmp(const void *item, const void *data);
 
 void output_get_identifier(char *identifier, size_t len,
 	struct sway_output *output);
@@ -717,8 +699,6 @@ void force_modeset(void);
 bool modeset_is_pending(void);
 
 bool spawn_swaybg(void);
-
-int workspace_output_cmp_workspace(const void *a, const void *b);
 
 void free_sway_binding(struct sway_binding *sb);
 

@@ -576,7 +576,6 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 		return;
 	}
 
-	output->server = server;
 	output->scene_output = scene_output;
 
 	wl_signal_add(&root->output_layout->events.destroy, &output->layout_destroy);

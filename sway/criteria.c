@@ -45,8 +45,7 @@ bool criteria_is_empty(struct criteria *criteria) {
 // as an argument in several places.
 char *error = NULL;
 
-// Returns error string on failure or NULL otherwise.
-static bool generate_regex(pcre2_code **regex, char *value) {
+static void generate_regex(pcre2_code **regex, char *value) {
 	int errorcode;
 	PCRE2_SIZE offset;
 
@@ -59,13 +58,10 @@ static bool generate_regex(pcre2_code **regex, char *value) {
 		int len = strlen(fmt) + strlen(value) + strlen((char*) buffer) - 3;
 		error = malloc(len);
 		snprintf(error, len, fmt, value, buffer);
-		return false;
 	}
-
-	return true;
 }
 
-static bool pattern_create(struct pattern **pattern, char *value) {
+static void pattern_create(struct pattern **pattern, char *value) {
 	*pattern = calloc(1, sizeof(struct pattern));
 	if (!*pattern) {
 		sway_log(SWAY_ERROR, "Failed to allocate pattern");
@@ -75,11 +71,8 @@ static bool pattern_create(struct pattern **pattern, char *value) {
 		(*pattern)->match_type = PATTERN_FOCUSED;
 	} else {
 		(*pattern)->match_type = PATTERN_PCRE2;
-		if (!generate_regex(&(*pattern)->regex, value)) {
-			return false;
-		};
+		generate_regex(&(*pattern)->regex, value);
 	}
-	return true;
 }
 
 static void pattern_destroy(struct pattern *pattern) {

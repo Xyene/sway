@@ -166,13 +166,7 @@ void free_config(struct sway_config *config) {
 		}
 		list_free(config->criteria);
 	}
-	list_free(config->no_focus);
-	list_free(config->active_bar_modifiers);
 	list_free_items_and_destroy(config->config_chain);
-	free(config->floating_scroll_up_cmd);
-	free(config->floating_scroll_down_cmd);
-	free(config->floating_scroll_left_cmd);
-	free(config->floating_scroll_right_cmd);
 	free(config->font);
 	free(config->swaybg_command);
 	free(config->swaynag_command);
@@ -220,7 +214,6 @@ static void config_defaults(struct sway_config *config) {
 	if (!(config->bars = create_list())) goto cleanup;
 	if (!(config->workspace_configs = create_list())) goto cleanup;
 	if (!(config->criteria = create_list())) goto cleanup;
-	if (!(config->no_focus = create_list())) goto cleanup;
 	if (!(config->seat_configs = create_list())) goto cleanup;
 	if (!(config->output_configs = create_list())) goto cleanup;
 
@@ -242,13 +235,6 @@ static void config_defaults(struct sway_config *config) {
 
 	config->floating_mod = 0;
 	config->floating_mod_inverse = false;
-	config->dragging_key = BTN_LEFT;
-	config->resizing_key = BTN_RIGHT;
-
-	if (!(config->floating_scroll_up_cmd = strdup(""))) goto cleanup;
-	if (!(config->floating_scroll_down_cmd = strdup(""))) goto cleanup;
-	if (!(config->floating_scroll_left_cmd = strdup(""))) goto cleanup;
-	if (!(config->floating_scroll_right_cmd = strdup(""))) goto cleanup;
 	config->default_layout = L_NONE;
 	config->default_orientation = L_NONE;
 	if (!(config->font = strdup("monospace 10"))) goto cleanup;
@@ -275,7 +261,6 @@ static void config_defaults(struct sway_config *config) {
 	config->validating = false;
 	config->reloading = false;
 	config->active = false;
-	config->failed = false;
 	config->auto_back_and_forth = false;
 	config->reading = false;
 	config->show_marks = true;
@@ -290,8 +275,6 @@ static void config_defaults(struct sway_config *config) {
 	config->gaps_outer.right = 0;
 	config->gaps_outer.bottom = 0;
 	config->gaps_outer.left = 0;
-
-	if (!(config->active_bar_modifiers = create_list())) goto cleanup;
 
 	if (!(config->swaybg_command = strdup("swaybg"))) goto cleanup;
 
@@ -334,14 +317,6 @@ static void config_defaults(struct sway_config *config) {
 	color_to_rgba(config->border_colors.urgent.text, 0xFFFFFFFF);
 	color_to_rgba(config->border_colors.urgent.indicator, 0x900000FF);
 	color_to_rgba(config->border_colors.urgent.child_border, 0x900000FF);
-
-	color_to_rgba(config->border_colors.placeholder.border, 0x000000FF);
-	color_to_rgba(config->border_colors.placeholder.background, 0x0C0C0CFF);
-	color_to_rgba(config->border_colors.placeholder.text, 0xFFFFFFFF);
-	color_to_rgba(config->border_colors.placeholder.indicator, 0x000000FF);
-	color_to_rgba(config->border_colors.placeholder.child_border, 0x0C0C0CFF);
-
-	color_to_rgba(config->border_colors.background, 0xFFFFFFFF);
 
 	// The keysym to keycode translation
 	struct xkb_rule_names rules = {0};
@@ -552,7 +527,7 @@ bool load_main_config(const char *file, bool is_active, bool validating) {
 	return success;
 }
 
-static bool load_include_config(const char *path, struct sway_config *config,
+static void load_include_config(const char *path, struct sway_config *config,
 		struct swaynag_instance *swaynag) {
 	// save parent config
 	const char *parent_config = config->current_config_path;
@@ -561,7 +536,7 @@ static bool load_include_config(const char *path, struct sway_config *config,
 
 	if (real_path == NULL) {
 		sway_log(SWAY_DEBUG, "%s not found.", path);
-		return false;
+		return;
 	}
 
 	// check if config has already been included
@@ -573,7 +548,7 @@ static bool load_include_config(const char *path, struct sway_config *config,
 				"%s already included once, won't be included again.",
 				real_path);
 			free(real_path);
-			return false;
+			return;
 		}
 	}
 
@@ -585,12 +560,11 @@ static bool load_include_config(const char *path, struct sway_config *config,
 		free(real_path);
 		config->current_config_path = parent_config;
 		list_del(config->config_chain, index);
-		return false;
+		return;
 	}
 
 	// restore current_config_path
 	config->current_config_path = parent_config;
-	return true;
 }
 
 void load_include_configs(const char *path, struct sway_config *config,
@@ -933,15 +907,6 @@ char *do_var_replacement(char *str) {
 	}
 	return str;
 }
-
-// the naming is intentional (albeit long): a workspace_output_cmp function
-// would compare two structs in full, while this method only compares the
-// workspace.
-int workspace_output_cmp_workspace(const void *a, const void *b) {
-	const struct workspace_config *wsa = a, *wsb = b;
-	return lenient_strcmp(wsa->workspace, wsb->workspace);
-}
-
 
 void config_update_font_height(void) {
 	int prev_max_height = config->font_height;

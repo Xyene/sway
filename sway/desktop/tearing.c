@@ -9,8 +9,6 @@ struct sway_tearing_controller {
 	struct wlr_tearing_control_v1 *tearing_control;
 	struct wl_listener set_hint;
 	struct wl_listener destroy;
-
-	struct wl_list link; // sway_server::tearing_controllers
 };
 
 static void handle_tearing_controller_set_hint(struct wl_listener *listener,
@@ -31,7 +29,6 @@ static void handle_tearing_controller_destroy(struct wl_listener *listener,
 		wl_container_of(listener, controller, destroy);
 	wl_list_remove(&controller->set_hint.link);
 	wl_list_remove(&controller->destroy.link);
-	wl_list_remove(&controller->link);
 	free(controller);
 }
 
@@ -58,7 +55,4 @@ void handle_new_tearing_hint(struct wl_listener *listener,
 	wl_signal_add(&tearing_control->events.set_hint, &controller->set_hint);
 	controller->destroy.notify = handle_tearing_controller_destroy;
 	wl_signal_add(&tearing_control->events.destroy, &controller->destroy);
-	wl_list_init(&controller->link);
-
-	wl_list_insert(&server->tearing_controllers, &controller->link);
 }

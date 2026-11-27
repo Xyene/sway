@@ -87,7 +87,6 @@ static struct sway_xdg_popup *popup_create(struct wlr_xdg_popup *wlr_popup,
 		return NULL;
 	}
 
-	popup->wlr_xdg_popup = wlr_popup;
 	popup->view = view;
 
 	popup->scene_tree = wlr_scene_tree_create(parent);

@@ -333,9 +333,7 @@ bool server_init(struct sway_server *server) {
 		return false;
 	}
 
-	server->data_device_manager =
-		wlr_data_device_manager_create(server->wl_display);
-	if (!server->data_device_manager) {
+	if (!wlr_data_device_manager_create(server->wl_display)) {
 		sway_log(SWAY_ERROR, "Failed to create data device manager");
 		return false;
 	}
@@ -381,13 +379,13 @@ bool server_init(struct sway_server *server) {
 		&server->layer_shell_surface);
 	server->layer_shell_surface.notify = handle_layer_shell_surface;
 
-	server->xdg_shell = wlr_xdg_shell_create(server->wl_display,
+	struct wlr_xdg_shell *xdg_shell = wlr_xdg_shell_create(server->wl_display,
 		SWAY_XDG_SHELL_VERSION);
-	if (!server->xdg_shell) {
+	if (!xdg_shell) {
 		sway_log(SWAY_ERROR, "Failed to create XDG shell");
 		return false;
 	}
-	wl_signal_add(&server->xdg_shell->events.new_toplevel,
+	wl_signal_add(&xdg_shell->events.new_toplevel,
 		&server->xdg_shell_toplevel);
 	server->xdg_shell_toplevel.notify = handle_xdg_shell_toplevel;
 
@@ -397,32 +395,31 @@ bool server_init(struct sway_server *server) {
 		return false;
 	}
 
-	server->server_decoration_manager =
+	struct wlr_server_decoration_manager *server_decoration_manager =
 		wlr_server_decoration_manager_create(server->wl_display);
-	if (!server->server_decoration_manager) {
+	if (!server_decoration_manager) {
 		sway_log(SWAY_ERROR, "Failed to create server decoration manager");
 		return false;
 	}
 	wlr_server_decoration_manager_set_default_mode(
-		server->server_decoration_manager,
+		server_decoration_manager,
 		WLR_SERVER_DECORATION_MANAGER_MODE_SERVER);
-	wl_signal_add(&server->server_decoration_manager->events.new_decoration,
+	wl_signal_add(&server_decoration_manager->events.new_decoration,
 		&server->server_decoration);
 	server->server_decoration.notify = handle_server_decoration;
 	wl_list_init(&server->decorations);
 
-	server->xdg_decoration_manager =
+	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager =
 		wlr_xdg_decoration_manager_v1_create(server->wl_display,
 			SWAY_XDG_DECORATION_VERSION);
-	if (!server->xdg_decoration_manager) {
+	if (!xdg_decoration_manager) {
 		sway_log(SWAY_ERROR, "Failed to create XDG decoration manager");
 		return false;
 	}
 	wl_signal_add(
-			&server->xdg_decoration_manager->events.new_toplevel_decoration,
+			&xdg_decoration_manager->events.new_toplevel_decoration,
 			&server->xdg_decoration);
 	server->xdg_decoration.notify = handle_xdg_decoration;
-	wl_list_init(&server->xdg_decorations);
 
 	server->relative_pointer_manager =
 		wlr_relative_pointer_manager_v1_create(server->wl_display);
@@ -565,23 +562,24 @@ bool server_init(struct sway_server *server) {
 		return false;
 	}
 
-	server->ext_output_image_capture_source_manager_v1 = wlr_ext_output_image_capture_source_manager_v1_create(server->wl_display, 1);
-	if (!server->ext_output_image_capture_source_manager_v1) {
+	struct wlr_ext_output_image_capture_source_manager_v1 *output_capture_manager =
+		wlr_ext_output_image_capture_source_manager_v1_create(server->wl_display, 1);
+	if (!output_capture_manager) {
 		sway_log(SWAY_ERROR, "Failed to create ext output image capture source manager");
 		return false;
 	}
 	server->new_output_capture_request.notify = handle_new_output_capture_request;
-	wl_signal_add(&server->ext_output_image_capture_source_manager_v1->events.capture_request,
+	wl_signal_add(&output_capture_manager->events.capture_request,
 		&server->new_output_capture_request);
 
-	server->ext_foreign_toplevel_image_capture_source_manager_v1 =
+	struct wlr_ext_foreign_toplevel_image_capture_source_manager_v1 *toplevel_capture_manager =
 		wlr_ext_foreign_toplevel_image_capture_source_manager_v1_create(server->wl_display, 1);
-	if (!server->ext_foreign_toplevel_image_capture_source_manager_v1) {
+	if (!toplevel_capture_manager) {
 		sway_log(SWAY_ERROR, "Failed to create ext foreign toplevel image capture source manager");
 		return false;
 	}
 	server->new_foreign_toplevel_capture_request.notify = handle_new_foreign_toplevel_capture_request;
-	wl_signal_add(&server->ext_foreign_toplevel_image_capture_source_manager_v1->events.capture_request,
+	wl_signal_add(&toplevel_capture_manager->events.capture_request,
 		&server->new_foreign_toplevel_capture_request);
 
 	server->tearing_control_v1 =
@@ -593,7 +591,6 @@ bool server_init(struct sway_server *server) {
 	server->tearing_control_new_object.notify = handle_new_tearing_hint;
 	wl_signal_add(&server->tearing_control_v1->events.new_object,
 		&server->tearing_control_new_object);
-	wl_list_init(&server->tearing_controllers);
 
 	struct wlr_xdg_foreign_registry *foreign_registry =
 		wlr_xdg_foreign_registry_create(server->wl_display);
@@ -700,17 +697,17 @@ bool server_init(struct sway_server *server) {
 		return false;
 	}
 
-	server->headless_backend = wlr_headless_backend_create(server->wl_event_loop);
-	if (!server->headless_backend) {
+	struct wlr_backend *headless_backend = wlr_headless_backend_create(server->wl_event_loop);
+	if (!headless_backend) {
 		sway_log(SWAY_ERROR, "Failed to create secondary headless backend");
 		wlr_backend_destroy(server->backend);
 		return false;
 	} else {
-		wlr_multi_backend_add(server->backend, server->headless_backend);
+		wlr_multi_backend_add(server->backend, headless_backend);
 	}
 
 	struct wlr_output *wlr_output =
-			wlr_headless_add_output(server->headless_backend, 800, 600);
+			wlr_headless_add_output(headless_backend, 800, 600);
 	wlr_output_set_name(wlr_output, "FALLBACK");
 	root->fallback_output = output_create(wlr_output);
 

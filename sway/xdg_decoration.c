@@ -15,7 +15,6 @@ static void xdg_decoration_handle_destroy(struct wl_listener *listener,
 	}
 	wl_list_remove(&deco->destroy.link);
 	wl_list_remove(&deco->request_mode.link);
-	wl_list_remove(&deco->link);
 	free(deco);
 }
 
@@ -45,20 +44,7 @@ void handle_xdg_decoration(struct wl_listener *listener, void *data) {
 	wl_signal_add(&wlr_deco->events.request_mode, &deco->request_mode);
 	deco->request_mode.notify = xdg_decoration_handle_request_mode;
 
-	wl_list_insert(&server.xdg_decorations, &deco->link);
-
 	set_xdg_decoration_mode(deco);
-}
-
-struct sway_xdg_decoration *xdg_decoration_from_surface(
-		struct wlr_surface *surface) {
-	struct sway_xdg_decoration *deco;
-	wl_list_for_each(deco, &server.xdg_decorations, link) {
-		if (deco->wlr_xdg_decoration->toplevel->base->surface == surface) {
-			return deco;
-		}
-	}
-	return NULL;
 }
 
 void set_xdg_decoration_mode(struct sway_xdg_decoration *deco) {

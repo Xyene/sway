@@ -17,7 +17,7 @@ struct seat_config *new_seat_config(const char* name) {
 		return NULL;
 	}
 
-	seat->idle_inhibit_sources = seat->idle_wake_sources = UINT32_MAX;
+	seat->idle_inhibit_sources = UINT32_MAX;
 
 	seat->fallback = -1;
 	seat->attachments = create_list();
@@ -112,11 +112,6 @@ static struct seat_attachment_config *seat_attachment_config_copy(
 	return copy;
 }
 
-static void merge_seat_attachment_config(struct seat_attachment_config *dest,
-		struct seat_attachment_config *source) {
-	// nothing to merge yet, but there will be some day
-}
-
 void merge_seat_config(struct seat_config *dest, struct seat_config *source) {
 	if (source->fallback != -1) {
 		dest->fallback = source->fallback;
@@ -131,8 +126,6 @@ void merge_seat_config(struct seat_config *dest, struct seat_config *source) {
 				dest->attachments->items[j];
 			if (strcmp(source_attachment->identifier,
 						dest_attachment->identifier) == 0) {
-				merge_seat_attachment_config(dest_attachment,
-					source_attachment);
 				found = true;
 			}
 		}
@@ -175,21 +168,6 @@ void merge_seat_config(struct seat_config *dest, struct seat_config *source) {
 	if (source->idle_inhibit_sources != UINT32_MAX) {
 		dest->idle_inhibit_sources = source->idle_inhibit_sources;
 	}
-
-	if (source->idle_wake_sources != UINT32_MAX) {
-		dest->idle_wake_sources = source->idle_wake_sources;
-	}
-}
-
-struct seat_config *copy_seat_config(struct seat_config *seat) {
-	struct seat_config *copy = new_seat_config(seat->name);
-	if (copy == NULL) {
-		return NULL;
-	}
-
-	merge_seat_config(copy, seat);
-
-	return copy;
 }
 
 void free_seat_config(struct seat_config *seat) {

@@ -12,7 +12,6 @@
 struct sway_transaction;
 
 struct sway_session_lock {
-	struct wlr_session_lock_v1 *lock;
 	struct wlr_surface *focused;
 	bool abandoned;
 
@@ -31,16 +30,12 @@ struct sway_server {
 
 	struct wlr_backend *backend;
 	struct wlr_session *session;
-	// secondary headless backend used for creating virtual outputs on-the-fly
-	struct wlr_backend *headless_backend;
 	struct wlr_renderer *renderer;
 	struct wlr_allocator *allocator;
 
 	struct wlr_compositor *compositor;
 
 	struct wlr_linux_dmabuf_v1 *linux_dmabuf_v1;
-
-	struct wlr_data_device_manager *data_device_manager;
 
 	struct sway_input_manager *input;
 
@@ -54,7 +49,6 @@ struct sway_server {
 	struct wlr_layer_shell_v1 *layer_shell;
 	struct wl_listener layer_shell_surface;
 
-	struct wlr_xdg_shell *xdg_shell;
 	struct wl_listener xdg_shell_toplevel;
 
 	struct wlr_tablet_manager_v2 *tablet_v2;
@@ -67,13 +61,10 @@ struct sway_server {
 
 	struct wlr_relative_pointer_manager_v1 *relative_pointer_manager;
 
-	struct wlr_server_decoration_manager *server_decoration_manager;
 	struct wl_listener server_decoration;
 	struct wl_list decorations; // sway_server_decoration::link
 
-	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager;
 	struct wl_listener xdg_decoration;
-	struct wl_list xdg_decorations; // sway_xdg_decoration::link
 
 	struct wlr_drm_lease_v1_manager *drm_lease_manager;
 	struct wl_listener drm_lease_request;
@@ -88,7 +79,6 @@ struct sway_server {
 	struct wl_listener output_manager_test;
 
 	struct wlr_gamma_control_manager_v1 *gamma_control_manager_v1;
-	struct wl_listener gamma_control_set_gamma;
 
 	struct {
 		struct sway_session_lock *lock;
@@ -112,10 +102,8 @@ struct sway_server {
 	struct wlr_export_dmabuf_manager_v1 *export_dmabuf_manager_v1;
 	struct wlr_security_context_manager_v1 *security_context_manager_v1;
 
-	struct wlr_ext_output_image_capture_source_manager_v1 *ext_output_image_capture_source_manager_v1;
 	struct wl_listener new_output_capture_request;
 
-	struct wlr_ext_foreign_toplevel_image_capture_source_manager_v1 *ext_foreign_toplevel_image_capture_source_manager_v1;
 	struct wl_listener new_foreign_toplevel_capture_request;
 
 	struct wlr_xdg_activation_v1 *xdg_activation_v1;
@@ -128,7 +116,6 @@ struct sway_server {
 
 	struct wlr_tearing_control_manager_v1 *tearing_control_v1;
 	struct wl_listener tearing_control_new_object;
-	struct wl_list tearing_controllers; // sway_tearing_controller::link
 
 	struct wlr_ext_workspace_manager_v1 *workspace_manager_v1;
 	struct wl_listener workspace_manager_v1_commit;

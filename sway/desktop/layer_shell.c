@@ -53,7 +53,7 @@ struct wlr_layer_surface_v1 *toplevel_layer_surface_from_surface(
 	} while (true);
 }
 
-static void arrange_surface(struct sway_output *output, const struct wlr_box *full_area,
+static void arrange_surface(const struct wlr_box *full_area,
 		struct wlr_box *usable_area, struct wlr_scene_tree *tree, bool exclusive) {
 	struct wlr_scene_node *node;
 	wl_list_for_each(node, &tree->children, link) {
@@ -82,15 +82,15 @@ void arrange_layers(struct sway_output *output) {
 			&usable_area.width, &usable_area.height);
 	const struct wlr_box full_area = usable_area;
 
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_overlay, true);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_top, true);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_bottom, true);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_background, true);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_overlay, true);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_top, true);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_bottom, true);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_background, true);
 
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_overlay, false);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_top, false);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_bottom, false);
-	arrange_surface(output, &full_area, &usable_area, output->layers.shell_background, false);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_overlay, false);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_top, false);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_bottom, false);
+	arrange_surface(&full_area, &usable_area, output->layers.shell_background, false);
 
 	if (!wlr_box_equal(&usable_area, &output->usable_area)) {
 		sway_log(SWAY_DEBUG, "Usable area changed, rearranging output");
@@ -363,11 +363,11 @@ static void popup_handle_reposition(struct wl_listener *listener, void *data) {
 
 static void popup_handle_new_popup(struct wl_listener *listener, void *data);
 
-static struct sway_layer_popup *create_popup(struct wlr_xdg_popup *wlr_popup,
+static void create_popup(struct wlr_xdg_popup *wlr_popup,
 		struct sway_layer_surface *toplevel, struct wlr_scene_tree *parent) {
 	struct sway_layer_popup *popup = calloc(1, sizeof(*popup));
 	if (popup == NULL) {
-		return NULL;
+		return;
 	}
 
 	popup->toplevel = toplevel;
@@ -377,7 +377,7 @@ static struct sway_layer_popup *create_popup(struct wlr_xdg_popup *wlr_popup,
 
 	if (!popup->scene) {
 		free(popup);
-		return NULL;
+		return;
 	}
 
 	popup->destroy.notify = popup_handle_destroy;
@@ -388,8 +388,6 @@ static struct sway_layer_popup *create_popup(struct wlr_xdg_popup *wlr_popup,
 	wl_signal_add(&wlr_popup->base->surface->events.commit, &popup->commit);
 	popup->reposition.notify = popup_handle_reposition;
 	wl_signal_add(&wlr_popup->events.reposition, &popup->reposition);
-
-	return popup;
 }
 
 static void popup_handle_new_popup(struct wl_listener *listener, void *data) {

@@ -40,7 +40,6 @@ struct sway_output {
 
 	struct wlr_output *wlr_output;
 	struct wlr_scene_output *scene_output;
-	struct sway_server *server;
 	struct wl_list link;
 
 	struct wlr_box usable_area;
@@ -96,10 +95,6 @@ void output_configure_scene(struct sway_output *output,
 
 void output_add_workspace(struct sway_output *output,
 		struct sway_workspace *workspace);
-
-typedef void (*sway_surface_iterator_func_t)(struct sway_output *output,
-	struct sway_view *view, struct wlr_surface *surface, struct wlr_box *box,
-	void *user_data);
 
 bool output_match_name_or_id(struct sway_output *output,
 	const char *name_or_id);
