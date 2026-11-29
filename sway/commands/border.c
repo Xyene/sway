@@ -1,3 +1,6 @@
+#include <errno.h>
+#include <limits.h>
+#include <stdlib.h>
 #include "log.h"
 #include "sway/commands.h"
 #include "sway/config.h"
@@ -83,6 +86,19 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 	}
 	struct sway_view *view = container->view;
 
+	int thickness = -1;
+	if (argc == 2) {
+		char *end;
+		errno = 0;
+		long width = strtol(argv[1], &end, 10);
+		if (end == argv[1] || errno == ERANGE ||
+				width < INT_MIN || width > INT_MAX) {
+			return cmd_results_new(CMD_INVALID,
+					"Invalid border width '%s'", argv[1]);
+		}
+		thickness = width;
+	}
+
 	if (strcmp(argv[0], "none") == 0) {
 		set_border(container, B_NONE);
 	} else if (strcmp(argv[0], "normal") == 0) {
@@ -103,7 +119,6 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 				"or 'border pixel <px>'");
 	}
 	if (argc == 2) {
-		int thickness = atoi(argv[1]);
 		container->pending.border_thickness = thickness < 0 ?
 			default_border_thickness(container) : thickness;
 	}
