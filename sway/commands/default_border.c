@@ -7,6 +7,14 @@
 #include "sway/config.h"
 #include "sway/tree/container.h"
 
+int border_width_from_long(long width) {
+	// i3 stores border widths as an int, which can make them negative, and
+	// then draws the window larger than its container. A border can't have
+	// a negative size in sway, so use 0 instead.
+	int truncated = width;
+	return truncated < 0 ? 0 : truncated;
+}
+
 // i3 allows any number of 'px' after a width, with or without spaces
 static bool only_px(const char *str) {
 	for (; *str; str += 2) {
@@ -61,7 +69,7 @@ struct cmd_results *parse_default_border(const char *cmd, int argc,
 				"Invalid border width '%s'", argv[1]);
 	}
 	*border = style;
-	*thickness = width;
+	*thickness = border_width_from_long(width);
 	return NULL;
 }
 

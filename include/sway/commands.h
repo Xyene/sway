@@ -86,6 +86,12 @@ struct cmd_results *cmd_results_new(enum cmd_status status, const char *error, .
  */
 struct cmd_results *parse_default_border(const char *cmd, int argc,
 		char **argv, enum sway_container_border *border, int *thickness);
+
+/**
+ * Converts a border width to an int like i3 does, but returns 0 where i3
+ * would end up with a negative width.
+ */
+int border_width_from_long(long width);
 /**
  * Frees a cmd_results object.
  */

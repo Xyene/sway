@@ -1,5 +1,4 @@
 #include <errno.h>
-#include <limits.h>
 #include <stdlib.h>
 #include "log.h"
 #include "sway/commands.h"
@@ -91,12 +90,12 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 		char *end;
 		errno = 0;
 		long width = strtol(argv[1], &end, 10);
-		if (end == argv[1] || errno == ERANGE ||
-				width < INT_MIN || width > INT_MAX) {
+		if (end == argv[1] || errno == ERANGE) {
 			return cmd_results_new(CMD_INVALID,
 					"Invalid border width '%s'", argv[1]);
 		}
-		thickness = width;
+		// A negative width selects the default width
+		thickness = width < 0 ? -1 : border_width_from_long(width);
 	}
 
 	if (strcmp(argv[0], "none") == 0) {
