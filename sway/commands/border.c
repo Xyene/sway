@@ -105,6 +105,9 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 		set_border(container, B_NORMAL);
 	} else if (strcmp(argv[0], "pixel") == 0) {
 		set_border(container, B_PIXEL);
+	} else if (strcmp(argv[0], "1pixel") == 0) {
+		set_border(container, B_PIXEL);
+		thickness = 1;
 	} else if (strcmp(argv[0], "csd") == 0) {
 		if (!view->xdg_decoration) {
 			return cmd_results_new(CMD_INVALID,
@@ -118,7 +121,16 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 				"Expected 'border <none|normal|pixel|csd|toggle>' "
 				"or 'border pixel <px>'");
 	}
-	if (argc == 2) {
+	// As in i3, leaving out the width is the same as giving a negative one,
+	// and no border has no width. i3 has no CSD, so keep the width for it
+	// unless one is given.
+	if (view->using_csd) {
+		if (thickness >= 0) {
+			container->pending.border_thickness = thickness;
+		}
+	} else if (container->pending.border == B_NONE) {
+		container->pending.border_thickness = 0;
+	} else {
 		container->pending.border_thickness = thickness < 0 ?
 			default_border_thickness(container) : thickness;
 	}
