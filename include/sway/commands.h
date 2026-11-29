@@ -78,6 +78,14 @@ struct cmd_results *config_commands_command(char *exec);
  * Allocates a cmd_results object.
  */
 struct cmd_results *cmd_results_new(enum cmd_status status, const char *error, ...) _SWAY_ATTRIB_PRINTF(2, 3);
+
+/**
+ * Parses the arguments of default_border and default_floating_border into
+ * border and thickness, which are left alone on error. Returns NULL on
+ * success.
+ */
+struct cmd_results *parse_default_border(const char *cmd, int argc,
+		char **argv, enum sway_container_border *border, int *thickness);
 /**
  * Frees a cmd_results object.
  */
