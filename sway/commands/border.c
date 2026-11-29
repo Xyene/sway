@@ -56,6 +56,21 @@ static void border_toggle(struct sway_container *con) {
 	}
 }
 
+static int default_border_thickness(struct sway_container *con) {
+	enum sway_container_border border = con->pending.border;
+	if (border == B_NONE) {
+		return 0;
+	}
+	bool floating = container_is_floating_or_child(con);
+	if (floating && border == config->floating_border) {
+		return config->floating_border_thickness;
+	}
+	if (!floating && border == config->border) {
+		return config->border_thickness;
+	}
+	return border == B_NORMAL ? 2 : 1;
+}
+
 struct cmd_results *cmd_border(int argc, char **argv) {
 	struct cmd_results *error = NULL;
 	if ((error = checkarg(argc, "border", EXPECTED_AT_LEAST, 1))) {
@@ -88,7 +103,9 @@ struct cmd_results *cmd_border(int argc, char **argv) {
 				"or 'border pixel <px>'");
 	}
 	if (argc == 2) {
-		container->pending.border_thickness = atoi(argv[1]);
+		int thickness = atoi(argv[1]);
+		container->pending.border_thickness = thickness < 0 ?
+			default_border_thickness(container) : thickness;
 	}
 
 	if (container_is_floating(container)) {
